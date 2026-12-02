@@ -743,20 +743,11 @@ const Quiz = () => {
 
       if (error) throw error;
 
-      // Send email verification
-      try {
-        await supabase.functions.invoke('send-email-verification', {
-          body: {
-            leadId: savedResponseId,
-            email: data.email,
-            name: data.name
-          }
-        });
-        console.log('Email verification sent successfully');
-      } catch (verificationError) {
-        console.error('Failed to send email verification:', verificationError);
-        // Don't throw error - continue with flow even if email fails
-      }
+      // Email verification is now owned by WiseFunnel downstream (lead arrives
+      // with email_verified_status = 'pending' and is confirmed by the funnel's
+      // own automation). We intentionally do NOT send a TrueNorth verification
+      // email here to avoid the lead receiving two verification emails.
+      // (Re-enable the send-email-verification call below if ownership moves back.)
 
       // Send admin notification
       try {
