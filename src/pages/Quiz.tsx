@@ -782,6 +782,19 @@ const Quiz = () => {
         // Don't fail the whole submission if admin notification fails
       }
 
+      // Forward the lead to WiseFunnel (fire-and-forget; the server-side edge
+      // function holds the webhook secret and splits the full name into
+      // first_name / last_name). Must never block or fail the funnel flow.
+      try {
+        await supabase.functions.invoke('send-to-wisefunnel', {
+          body: { ...payload, responseId: savedResponseId }
+        });
+        console.log('Lead forwarded to WiseFunnel');
+      } catch (wisefunnelError) {
+        console.error('Failed to forward lead to WiseFunnel:', wisefunnelError);
+        // Don't fail the whole submission if WiseFunnel forwarding fails
+      }
+
       // Email sequence is disabled by default for all quiz submissions
       // This can be enabled later manually by admins if needed
       console.log('Email sequence disabled by default for quiz submissions');
