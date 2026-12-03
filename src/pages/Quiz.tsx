@@ -52,6 +52,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { sendPhoneOtp, verifyPhoneOtp } from "@/lib/wisefunnelOtp";
 
 interface QuizData {
@@ -1036,19 +1037,19 @@ const Quiz = () => {
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-center text-muted-foreground font-serif">
-                We sent a 6-digit code by text message to the number ending in <strong>{last4}</strong>. Enter it below to get your Business Loan Estimate.
+                We sent a 4-digit code by text message to the number ending in <strong>{last4}</strong>. Enter it below to get your Business Loan Estimate.
               </p>
               <div className="flex justify-center">
-                <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} disabled={otpBusy} autoFocus>
+                <InputOTP maxLength={4} pattern={REGEXP_ONLY_DIGITS} inputMode="numeric" autoComplete="one-time-code" value={otpCode} onChange={setOtpCode} disabled={otpBusy} autoFocus>
                   <InputOTPGroup>
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <InputOTPSlot key={i} index={i} />
+                    {[0, 1, 2, 3].map((i) => (
+                      <InputOTPSlot key={i} index={i} className="h-14 w-12 text-xl" />
                     ))}
                   </InputOTPGroup>
                 </InputOTP>
               </div>
               {otpError && <p className="text-center text-sm text-destructive">{otpError}</p>}
-              <Button className="w-full" onClick={handleVerifyOtp} disabled={otpBusy || otpCode.length < 6}>
+              <Button className="w-full" onClick={handleVerifyOtp} disabled={otpBusy || otpCode.length < 4}>
                 {otpBusy ? "Verifying..." : "Verify and see my results"}
               </Button>
               <div className="text-center">
