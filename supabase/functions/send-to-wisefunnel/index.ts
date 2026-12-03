@@ -17,6 +17,10 @@ const WEBHOOK_BASE =
 const FUNNEL_ID =
   Deno.env.get("WISEFUNNEL_FUNNEL_ID") ??
   "60c95f45-ba9b-4d3c-ad5c-ed1e4b94eec8";
+// The "complete application" is its own CRM form (same workspace, same secret).
+const APPLICATION_FUNNEL_ID =
+  Deno.env.get("WISEFUNNEL_APPLICATION_FUNNEL_ID") ??
+  "2f7cca6e-547d-43ad-aa58-4408daeceb3e";
 const SECRET = Deno.env.get("WISEFUNNEL_WEBHOOK_SECRET");
 
 /**
@@ -75,12 +79,14 @@ serve(async (req) => {
       );
     }
 
-    const url = `${WEBHOOK_BASE}?funnel_id=${encodeURIComponent(FUNNEL_ID)}&secret=${encodeURIComponent(SECRET)}`;
+    const { form, ...forwarded } = body as Record<string, unknown>;
+    const funnelId = form === "application" ? APPLICATION_FUNNEL_ID : FUNNEL_ID;
+    const url = `${WEBHOOK_BASE}?funnel_id=${encodeURIComponent(funnelId)}&secret=${encodeURIComponent(SECRET)}`;
 
     const wfRes = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(forwarded),
     });
 
     const text = await wfRes.text();
