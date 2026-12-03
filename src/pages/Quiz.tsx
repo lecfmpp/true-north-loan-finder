@@ -175,7 +175,8 @@ const Quiz = () => {
   const [showResults, setShowResults] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Phone OTP stage: shown after the lead is saved/forwarded, before leaving the quiz.
-  const [otp, setOtp] = useState<null | { leadId: string; phone: string; nextUrl: string }>(null);
+  const [otp, setOtp] = useState<null | { leadId: string; phone: string; nextUrl: string; stage: 'code' | 'phone'; forward: Record<string, unknown> }>(null);
+  const [otpPhoneInput, setOtpPhoneInput] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpError, setOtpError] = useState("");
@@ -648,21 +649,51 @@ const Quiz = () => {
   // After the lead is saved and forwarded, verify the phone by SMS code before
   // leaving the quiz. Fails open: if there is no WiseFunnel lead id or the SMS
   // cannot be sent, the visitor continues and the lead simply stays unverified.
-  const continueOrVerify = async (nextUrl: string, leadId: string | null, phone: string) => {
+  const continueOrVerify = async (nextUrl: string, leadId: string | null, phone: string, forward: Record<string, unknown>) => {
     if (!leadId) {
-      window.location.href = nextUrl;
-      return;
-    }
-    try {
-      await sendPhoneOtp(phone);
-    } catch (e) {
-      console.error('Failed to send verification code:', e);
       window.location.href = nextUrl;
       return;
     }
     setOtpCode("");
     setOtpError("");
-    setOtp({ leadId, phone, nextUrl });
+    try {
+      await sendPhoneOtp(phone);
+      setOtp({ leadId, phone, nextUrl, stage: 'code', forward });
+    } catch (e) {
+      console.error('Failed to send verification code:', e);
+      const msg = String((e as Error)?.message || '');
+      if (/invalid|not a valid|phone number|\bTo\b/i.test(msg)) {
+        // Probably a mistyped number: let the visitor fix it instead of skipping the check.
+        setOtpPhoneInput(formatPhoneNumber(phone));
+        setOtpError("We could not send a text to that number. Please check it and try again.");
+        setOtp({ leadId, phone, nextUrl, stage: 'phone', forward });
+      } else {
+        // Service problem on our side: never block the visitor.
+        window.location.href = nextUrl;
+      }
+    }
+  };
+
+  const handleChangePhone = async () => {
+    if (!otp) return;
+    const digits = otpPhoneInput.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 11) {
+      setOtpError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+    setOtpBusy(true);
+    setOtpError("");
+    try {
+      // Same e-mail, so the lead already in the CRM is updated with the corrected phone.
+      await supabase.functions.invoke('send-to-wisefunnel', { body: { ...otp.forward, phone: digits } });
+      await sendPhoneOtp(digits);
+      setOtpCode("");
+      setOtp({ ...otp, phone: digits, stage: 'code' });
+    } catch (e) {
+      setOtpError("We could not send a text to that number. Please check it and try again.");
+    } finally {
+      setOtpBusy(false);
+    }
   };
 
   const handleVerifyOtp = async () => {
@@ -872,7 +903,7 @@ const Quiz = () => {
         // Persist response id for tracking
         try { localStorage.setItem('quiz_response_id', String(savedResponseId)); } catch {}
 
-        await continueOrVerify(`/merchant-growth-redirect?${merchantGrowthParams.toString()}`, wisefunnelLeadId, sanitizedPhone);
+        await continueOrVerify(`/merchant-growth-redirect?${merchantGrowthParams.toString()}`, wisefunnelLeadId, sanitizedPhone, { ...payload, responseId: savedResponseId });
         return;
       }
 
@@ -893,7 +924,7 @@ const Quiz = () => {
       // Persist response id for downstream prefill if needed
       try { localStorage.setItem('quiz_response_id', String(savedResponseId)); } catch {}
 
-      await continueOrVerify(`/results/${savedResponseId}?${queryParams.toString()}`, wisefunnelLeadId, sanitizedPhone);
+      await continueOrVerify(`/results/${savedResponseId}?${queryParams.toString()}`, wisefunnelLeadId, sanitizedPhone, { ...payload, responseId: savedResponseId });
 
     } catch (error) {
       console.error('Error saving quiz response:', error);
@@ -961,6 +992,39 @@ const Quiz = () => {
   };
 
   if (otp) {
+    if (otp.stage === 'phone') {
+      return (
+        <div className="min-h-screen bg-background">
+          <Header />
+          <main className="container mx-auto px-4 py-10 max-w-md">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-center text-xl font-sans text-primary">Check your phone number</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-center text-muted-foreground font-serif">
+                  We send a text message with a code to confirm it is you.
+                </p>
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={otpPhoneInput}
+                  onChange={(e) => setOtpPhoneInput(formatPhoneNumber(e.target.value))}
+                  placeholder="(555) 123-4567"
+                  className="text-base py-3"
+                />
+                {otpError && <p className="text-center text-sm text-destructive">{otpError}</p>}
+                <Button className="w-full" onClick={handleChangePhone} disabled={otpBusy}>
+                  {otpBusy ? "Sending..." : "Send code"}
+                </Button>
+              </CardContent>
+            </Card>
+          </main>
+          <Footer />
+        </div>
+      );
+    }
     const last4 = otp.phone.slice(-4);
     return (
       <div className="min-h-screen bg-background">
@@ -990,6 +1054,10 @@ const Quiz = () => {
               <div className="text-center">
                 <button type="button" className="text-sm text-muted-foreground underline" onClick={handleResendOtp} disabled={otpBusy}>
                   Resend code
+                </button>
+                <span className="mx-2 text-muted-foreground">·</span>
+                <button type="button" className="text-sm text-muted-foreground underline" onClick={() => { setOtpPhoneInput(formatPhoneNumber(otp.phone)); setOtpError(""); setOtp({ ...otp, stage: 'phone' }); }} disabled={otpBusy}>
+                  Wrong number?
                 </button>
               </div>
             </CardContent>
