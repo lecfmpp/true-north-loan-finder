@@ -743,20 +743,11 @@ const Quiz = () => {
 
       if (error) throw error;
 
-      // Send email verification
-      try {
-        await supabase.functions.invoke('send-email-verification', {
-          body: {
-            leadId: savedResponseId,
-            email: data.email,
-            name: data.name
-          }
-        });
-        console.log('Email verification sent successfully');
-      } catch (verificationError) {
-        console.error('Failed to send email verification:', verificationError);
-        // Don't throw error - continue with flow even if email fails
-      }
+      // Email verification is now owned by WiseFunnel downstream (lead arrives
+      // with email_verified_status = 'pending' and is confirmed by the funnel's
+      // own automation). We intentionally do NOT send a TrueNorth verification
+      // email here to avoid the lead receiving two verification emails.
+      // (Re-enable the send-email-verification call below if ownership moves back.)
 
       // Send admin notification
       try {
@@ -780,6 +771,19 @@ const Quiz = () => {
       } catch (adminNotificationError) {
         console.error('Failed to send admin notification:', adminNotificationError);
         // Don't fail the whole submission if admin notification fails
+      }
+
+      // Forward the lead to WiseFunnel (fire-and-forget; the server-side edge
+      // function holds the webhook secret and splits the full name into
+      // first_name / last_name). Must never block or fail the funnel flow.
+      try {
+        await supabase.functions.invoke('send-to-wisefunnel', {
+          body: { ...payload, responseId: savedResponseId }
+        });
+        console.log('Lead forwarded to WiseFunnel');
+      } catch (wisefunnelError) {
+        console.error('Failed to forward lead to WiseFunnel:', wisefunnelError);
+        // Don't fail the whole submission if WiseFunnel forwarding fails
       }
 
       // Email sequence is disabled by default for all quiz submissions
