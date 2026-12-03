@@ -23,6 +23,39 @@ const APPLICATION_FUNNEL_ID =
   "2f7cca6e-547d-43ad-aa58-4408daeceb3e";
 const SECRET = Deno.env.get("WISEFUNNEL_WEBHOOK_SECRET");
 
+async function hmacHex(id: string, key: string): Promise<string> {
+  const k = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(id));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * For a complete application with uploaded documents, add a link that
+ * downloads them as one zip. The link is only issued when the application
+ * exists, has documents and its e-mail matches the one being forwarded.
+ */
+async function documentsZipUrl(applicationId: unknown, email: unknown): Promise<string | null> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const id = String(applicationId ?? "");
+  if (!supabaseUrl || !serviceKey || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  for (const [table, col] of [["canadian_applications", "email_address"], ["usa_applications_simplified", "email_address"]]) {
+    const r = await fetch(`${supabaseUrl}/rest/v1/${table}?id=eq.${id}&select=document_files,${col}`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    });
+    if (!r.ok) continue;
+    const row = (await r.json())?.[0];
+    if (!row) continue;
+    const hasDocs = Array.isArray(row.document_files) && row.document_files.length > 0;
+    const same = String(row[col] ?? "").trim().toLowerCase() === String(email ?? "").trim().toLowerCase();
+    if (!hasDocs || !same) return null;
+    return `${supabaseUrl}/functions/v1/application-documents-zip?id=${id}&k=${await hmacHex(id, serviceKey)}`;
+  }
+  return null;
+}
+
 /**
  * Split a single "Full Name" field into first/last.
  * First token -> first_name, the remainder -> last_name.
@@ -80,6 +113,10 @@ serve(async (req) => {
     }
 
     const { form, ...forwarded } = body as Record<string, unknown>;
+    if (form === "application" && Number(forwarded.documents_uploaded) > 0) {
+      const link = await documentsZipUrl(forwarded.application_id, forwarded.email).catch(() => null);
+      if (link) forwarded.documents_zip_url = link;
+    }
     const funnelId = form === "application" ? APPLICATION_FUNNEL_ID : FUNNEL_ID;
     const url = `${WEBHOOK_BASE}?funnel_id=${encodeURIComponent(funnelId)}&secret=${encodeURIComponent(SECRET)}`;
 
