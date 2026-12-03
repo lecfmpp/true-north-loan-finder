@@ -7,21 +7,17 @@ const corsHeaders = {
 };
 
 // WiseFunnel external-lead webhook.
-// Prefer configuring these as Supabase Function secrets:
-//   supabase secrets set WISEFUNNEL_WEBHOOK_URL="https://iwvlmpgeodctctmaacja.supabase.co/functions/v1/external-lead-webhook"
-//   supabase secrets set WISEFUNNEL_FUNNEL_ID="60c95f45-ba9b-4d3c-ad5c-ed1e4b94eec8"
-//   supabase secrets set WISEFUNNEL_WEBHOOK_SECRET="<secret>"
-// The fallbacks below let the integration work immediately after deploy; move the
-// secret to a Function secret and remove it from source when convenient.
+// Configured through Supabase Function secrets (set by the "Deploy send-to-wisefunnel"
+// GitHub workflow, or by hand: supabase secrets set NAME=value):
+//   WISEFUNNEL_WEBHOOK_URL, WISEFUNNEL_FUNNEL_ID, WISEFUNNEL_WEBHOOK_SECRET
+// The secret has NO fallback on purpose: this repository is public.
 const WEBHOOK_BASE =
   Deno.env.get("WISEFUNNEL_WEBHOOK_URL") ??
   "https://iwvlmpgeodctctmaacja.supabase.co/functions/v1/external-lead-webhook";
 const FUNNEL_ID =
   Deno.env.get("WISEFUNNEL_FUNNEL_ID") ??
   "60c95f45-ba9b-4d3c-ad5c-ed1e4b94eec8";
-const SECRET =
-  Deno.env.get("WISEFUNNEL_WEBHOOK_SECRET") ??
-  "64af9431-7602-4be2-910a-625265c5392d";
+const SECRET = Deno.env.get("WISEFUNNEL_WEBHOOK_SECRET");
 
 /**
  * Split a single "Full Name" field into first/last.
@@ -70,6 +66,14 @@ serve(async (req) => {
       first_name,
       last_name,
     };
+
+    if (!SECRET) {
+      console.error("WISEFUNNEL_WEBHOOK_SECRET is not set");
+      return new Response(
+        JSON.stringify({ error: "WiseFunnel webhook is not configured" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const url = `${WEBHOOK_BASE}?funnel_id=${encodeURIComponent(FUNNEL_ID)}&secret=${encodeURIComponent(SECRET)}`;
 
