@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-import { Routes, Route, BrowserRouter } from "react-router-dom";
+import { Routes, Route, BrowserRouter, Navigate } from "react-router-dom";
 // Defer heavy widgets to improve LCP/CLS
 import { lazy, Suspense } from "react";
 const LazySocialProofWidget = lazy(() => import("@/components/SocialProofWidget"));
@@ -41,7 +41,6 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const Compare = lazy(() => import("./pages/Compare"));
 const Application = lazy(() => import("./pages/Application"));
-const ApplicationUS = lazy(() => import("./pages/ApplicationUS"));
 const ApplicationSuccess = lazy(() => import("./pages/ApplicationSuccess"));
 const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
 const EmailVerified = lazy(() => import("./pages/EmailVerified"));
@@ -168,11 +167,7 @@ export const AppRoutes = () => {
                   <Compare />
                 </Suspense>
               } />
-              <Route path="/application-usa" element={
-                <Suspense fallback={<PageLoader />}>
-                  <ApplicationUS />
-                </Suspense>
-              } />
+              <Route path="/application-usa" element={<Navigate to="/application-canadian" replace />} />
               <Route path="/application-canadian" element={
                 <Suspense fallback={<PageLoader />}>
                   <CanadianApplication />

@@ -1,3 +1,4 @@
+import { formatPhoneCA, formatPostalCA, formatSIN, formatBN, formatPercent, formatDollars } from '@/lib/fieldFormat';
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -255,10 +256,21 @@ const CanadianApplication = () => {
     run();
   }, [searchParams, formData.quiz_response_id, user]);
 
+  // Masks by field: what is typed or pasted is cleaned to the right characters and length.
+  const FIELD_MASKS: Partial<Record<keyof CanadianApplicationData, (v: string) => string>> = {
+    business_phone: formatPhoneCA, business_fax: formatPhoneCA, landlord_or_bank_phone: formatPhoneCA,
+    home_phone: formatPhoneCA, cell_phone: formatPhoneCA, home_phone_2: formatPhoneCA, cell_phone_2: formatPhoneCA,
+    zip: formatPostalCA, zip_owner: formatPostalCA, zip_owner_2: formatPostalCA,
+    ssn: formatSIN, ssn_2: formatSIN, federal_tax_id: formatBN,
+    ownership_percentage: formatPercent, ownership_percentage_2: formatPercent,
+    annual_gross_sales: formatDollars, amount_requested: formatDollars,
+  };
   const updateFormData = (field: keyof CanadianApplicationData, value: any) => {
+    const mask = FIELD_MASKS[field];
+    const next = mask && typeof value === 'string' ? mask(value) : value;
     setFormData(prev => ({
       ...prev,
-      [field]: value
+      [field]: next
     }));
   };
 
@@ -632,6 +644,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="zip">Postal Code *</Label>
                   <Input
                     id="zip"
+                     autoComplete="postal-code" autoCapitalize="characters"
                     value={formData.zip}
                     onChange={(e) => updateFormData('zip', e.target.value)}
                     className={getFieldValidationClass('zip', getStepRequiredFields(1))}
@@ -645,6 +658,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="business_phone">Business Phone *</Label>
                   <Input
                     id="business_phone"
+                     type="tel" inputMode="tel" autoComplete="tel-national"
                     value={formData.business_phone}
                     onChange={(e) => updateFormData('business_phone', e.target.value)}
                     className={getFieldValidationClass('business_phone', getStepRequiredFields(1))}
@@ -655,6 +669,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="business_fax">Business Fax</Label>
                   <Input
                     id="business_fax"
+                     type="tel" inputMode="tel"
                     value={formData.business_fax}
                     onChange={(e) => updateFormData('business_fax', e.target.value)}
                     placeholder="(416) 123-4568"
@@ -681,6 +696,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="federal_tax_id">Business Number *</Label>
                   <Input
                     id="federal_tax_id"
+                     inputMode="text" autoCapitalize="characters"
                     value={formData.federal_tax_id}
                     onChange={(e) => updateFormData('federal_tax_id', e.target.value)}
                     className={getFieldValidationClass('federal_tax_id', getStepRequiredFields(1))}
@@ -721,7 +737,8 @@ const CanadianApplication = () => {
                   <Label htmlFor="annual_gross_sales">Annual Gross Sales (CAD) *</Label>
                   <Input
                     id="annual_gross_sales"
-                    type="number"
+                     inputMode="numeric"
+                    type="text"
                     value={formData.annual_gross_sales}
                     onChange={(e) => updateFormData('annual_gross_sales', e.target.value)}
                     className={getFieldValidationClass('annual_gross_sales', getStepRequiredFields(1))}
@@ -736,7 +753,8 @@ const CanadianApplication = () => {
                   <Label htmlFor="amount_requested">Amount Requested (CAD) *</Label>
                   <Input
                     id="amount_requested"
-                    type="number"
+                     inputMode="numeric"
+                    type="text"
                     value={formData.amount_requested}
                     onChange={(e) => updateFormData('amount_requested', e.target.value)}
                     className={getFieldValidationClass('amount_requested', getStepRequiredFields(1))}
@@ -832,9 +850,8 @@ const CanadianApplication = () => {
                       <Label htmlFor="ownership_percentage" className="text-sm font-medium">Ownership % *</Label>
                          <Input
                            id="ownership_percentage"
-                           type="number"
-                           min="1"
-                           max="100"
+                            inputMode="numeric"
+                           type="text"
                            value={formData.ownership_percentage}
                            onChange={(e) => updateFormData('ownership_percentage', e.target.value)}
                            className={getFieldValidationClass('ownership_percentage', getStepRequiredFields(2))}
@@ -846,14 +863,9 @@ const CanadianApplication = () => {
                        <Label htmlFor="ssn" className="text-sm font-medium">SIN *</Label>
                        <Input
                          id="ssn"
+                          inputMode="numeric" autoComplete="off"
                            value={formData.ssn}
-                           onChange={(e) => {
-                             const value = e.target.value.replace(/\D/g, '');
-                             if (value.length <= 9) {
-                               const formatted = value.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
-                               updateFormData('ssn', formatted);
-                             }
-                           }}
+                           onChange={(e) => updateFormData('ssn', e.target.value)}
                            className={getFieldValidationClass('ssn', getStepRequiredFields(2))}
                            placeholder="123 456 789"
                            maxLength={11}
@@ -944,11 +956,11 @@ const CanadianApplication = () => {
                       <Label htmlFor="zip_owner" className="text-sm font-medium">Postal Code *</Label>
                       <Input
                         id="zip_owner"
+                         autoComplete="postal-code" autoCapitalize="characters"
                         value={formData.zip_owner}
                         onChange={(e) => updateFormData('zip_owner', e.target.value)}
                         className={getFieldValidationClass('zip_owner', getStepRequiredFields(2))}
                         placeholder="M5V 3A8"
-                        maxLength={7}
                       />
                     </div>
                   
@@ -957,24 +969,24 @@ const CanadianApplication = () => {
                        <Label htmlFor="home_phone" className="text-sm font-medium">Home Phone</Label>
                        <Input
                          id="home_phone"
+                          inputMode="tel" autoComplete="tel-national"
                          type="tel"
                          value={formData.home_phone}
                          onChange={(e) => updateFormData('home_phone', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                      <div>
                        <Label htmlFor="cell_phone" className="text-sm font-medium">Cell Phone</Label>
                        <Input
                          id="cell_phone"
+                          inputMode="tel" autoComplete="tel-national"
                          type="tel"
                          value={formData.cell_phone}
                          onChange={(e) => updateFormData('cell_phone', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                   </div>
@@ -1015,9 +1027,8 @@ const CanadianApplication = () => {
                         <Label htmlFor="ownership_percentage_2" className="text-sm font-medium">Ownership %</Label>
                         <Input
                           id="ownership_percentage_2"
-                          type="number"
-                          min="1"
-                          max="100"
+                           inputMode="numeric"
+                          type="text"
                           value={formData.ownership_percentage_2}
                           onChange={(e) => updateFormData('ownership_percentage_2', e.target.value)}
                           className="mt-1"
@@ -1028,14 +1039,9 @@ const CanadianApplication = () => {
                         <Label htmlFor="ssn_2" className="text-sm font-medium">SIN</Label>
                         <Input
                           id="ssn_2"
+                           inputMode="numeric" autoComplete="off"
                           value={formData.ssn_2}
-                          onChange={(e) => {
-                            const value = e.target.value.replace(/\D/g, '');
-                            if (value.length <= 9) {
-                              const formatted = value.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
-                              updateFormData('ssn_2', formatted);
-                            }
-                          }}
+                          onChange={(e) => updateFormData('ssn_2', e.target.value)}
                           className="mt-1"
                           placeholder="123 456 789"
                           maxLength={11}
@@ -1103,11 +1109,11 @@ const CanadianApplication = () => {
                      <Label htmlFor="zip_owner_2" className="text-sm font-medium">Postal Code</Label>
                      <Input
                        id="zip_owner_2"
+                        autoComplete="postal-code" autoCapitalize="characters"
                        value={formData.zip_owner_2}
                        onChange={(e) => updateFormData('zip_owner_2', e.target.value)}
                        className="mt-1"
                        placeholder="M5V 3A8"
-                       maxLength={7}
                      />
                    </div>
                    
@@ -1116,24 +1122,24 @@ const CanadianApplication = () => {
                        <Label htmlFor="home_phone_2" className="text-sm font-medium">Home Phone</Label>
                        <Input
                          id="home_phone_2"
+                          inputMode="tel"
                          type="tel"
                          value={formData.home_phone_2}
                          onChange={(e) => updateFormData('home_phone_2', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                      <div>
                        <Label htmlFor="cell_phone_2" className="text-sm font-medium">Cell Phone</Label>
                        <Input
                          id="cell_phone_2"
+                          inputMode="tel"
                          type="tel"
                          value={formData.cell_phone_2}
                          onChange={(e) => updateFormData('cell_phone_2', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                    </div>
