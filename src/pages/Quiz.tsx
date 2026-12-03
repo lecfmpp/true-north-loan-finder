@@ -51,6 +51,8 @@ import Footer from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { sendPhoneOtp, verifyPhoneOtp } from "@/lib/wisefunnelOtp";
 
 interface QuizData {
   loanAmount: number[];
@@ -172,6 +174,11 @@ const Quiz = () => {
   const [stateOpen, setStateOpen] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Phone OTP stage: shown after the lead is saved/forwarded, before leaving the quiz.
+  const [otp, setOtp] = useState<null | { leadId: string; phone: string; nextUrl: string }>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpError, setOtpError] = useState("");
 
   // Enhanced attribution tracking function with better Google Ads detection
   const getAttributionSource = () => {
@@ -647,6 +654,59 @@ const Quiz = () => {
   const sanitizeEmail = (value?: string) => (value || '').trim().replace(/[\s,;]+$/, '').toLowerCase();
   const isValidEmail = (email: string) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email);
 
+  // After the lead is saved and forwarded, verify the phone by SMS code before
+  // leaving the quiz. Fails open: if there is no WiseFunnel lead id or the SMS
+  // cannot be sent, the visitor continues and the lead simply stays unverified.
+  const continueOrVerify = async (nextUrl: string, leadId: string | null, phone: string) => {
+    if (!leadId) {
+      window.location.href = nextUrl;
+      return;
+    }
+    try {
+      await sendPhoneOtp(phone);
+    } catch (e) {
+      console.error('Failed to send verification code:', e);
+      window.location.href = nextUrl;
+      return;
+    }
+    setOtpCode("");
+    setOtpError("");
+    setOtp({ leadId, phone, nextUrl });
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otp || otpCode.length < 4) return;
+    setOtpBusy(true);
+    setOtpError("");
+    try {
+      const ok = await verifyPhoneOtp(otp.phone, otpCode, otp.leadId);
+      if (ok) {
+        window.location.href = otp.nextUrl;
+        return;
+      }
+      setOtpError("That code is not correct. Please try again.");
+    } catch (e) {
+      setOtpError((e as Error)?.message || "Could not verify the code. Please try again.");
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!otp) return;
+    setOtpBusy(true);
+    setOtpError("");
+    try {
+      await sendPhoneOtp(otp.phone);
+      setOtpCode("");
+      toast({ title: "Code sent", description: "We sent you a new verification code." });
+    } catch (e) {
+      setOtpError((e as Error)?.message || "Could not resend the code.");
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
   const saveQuizResponse = async (data: QuizData) => {
     setIsSubmitting(true);
     
@@ -776,10 +836,12 @@ const Quiz = () => {
       // Forward the lead to WiseFunnel (fire-and-forget; the server-side edge
       // function holds the webhook secret and splits the full name into
       // first_name / last_name). Must never block or fail the funnel flow.
+      let wisefunnelLeadId: string | null = null;
       try {
-        await supabase.functions.invoke('send-to-wisefunnel', {
+        const { data: wfData } = await supabase.functions.invoke('send-to-wisefunnel', {
           body: { ...payload, responseId: savedResponseId }
         });
+        wisefunnelLeadId = wfData?.wisefunnel?.lead_id ?? null;
         console.log('Lead forwarded to WiseFunnel');
       } catch (wisefunnelError) {
         console.error('Failed to forward lead to WiseFunnel:', wisefunnelError);
@@ -819,8 +881,7 @@ const Quiz = () => {
         // Persist response id for tracking
         try { localStorage.setItem('quiz_response_id', String(savedResponseId)); } catch {}
 
-        const merchantGrowthUrl = `/merchant-growth-redirect?${merchantGrowthParams.toString()}`;
-        window.location.href = merchantGrowthUrl;
+        await continueOrVerify(`/merchant-growth-redirect?${merchantGrowthParams.toString()}`, wisefunnelLeadId, sanitizedPhone);
         return;
       }
 
@@ -841,8 +902,7 @@ const Quiz = () => {
       // Persist response id for downstream prefill if needed
       try { localStorage.setItem('quiz_response_id', String(savedResponseId)); } catch {}
 
-      const resultsUrl = `/results/${savedResponseId}?${queryParams.toString()}`;
-      window.location.href = resultsUrl;
+      await continueOrVerify(`/results/${savedResponseId}?${queryParams.toString()}`, wisefunnelLeadId, sanitizedPhone);
 
     } catch (error) {
       console.error('Error saving quiz response:', error);
@@ -908,6 +968,46 @@ const Quiz = () => {
       default: return true;
     }
   };
+
+  if (otp) {
+    const last4 = otp.phone.slice(-4);
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 py-10 max-w-md">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-center text-xl font-sans text-primary">Verify your phone number</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <p className="text-center text-muted-foreground font-serif">
+                We sent a 6-digit code by text message to the number ending in <strong>{last4}</strong>. Enter it below to get your Business Loan Estimate.
+              </p>
+              <div className="flex justify-center">
+                <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} disabled={otpBusy} autoFocus>
+                  <InputOTPGroup>
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <InputOTPSlot key={i} index={i} />
+                    ))}
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+              {otpError && <p className="text-center text-sm text-destructive">{otpError}</p>}
+              <Button className="w-full" onClick={handleVerifyOtp} disabled={otpBusy || otpCode.length < 6}>
+                {otpBusy ? "Verifying..." : "Verify and see my results"}
+              </Button>
+              <div className="text-center">
+                <button type="button" className="text-sm text-muted-foreground underline" onClick={handleResendOtp} disabled={otpBusy}>
+                  Resend code
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (showResults) {
     const score = calculateScore();
