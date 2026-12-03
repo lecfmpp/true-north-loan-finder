@@ -218,7 +218,7 @@ const Results = () => {
       return;
     }
     
-    const applicationRoute = finalCountry === 'CA' ? '/application-canadian' : '/application-usa';
+    const applicationRoute = '/application-canadian';
     
     console.log(`Navigating to ${applicationRoute} with params:`, applicationParams.toString());
     navigate(`${applicationRoute}?${applicationParams.toString()}`);

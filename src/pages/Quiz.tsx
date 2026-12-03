@@ -1,3 +1,4 @@
+import { formatPhoneCA } from "@/lib/fieldFormat";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -75,27 +76,8 @@ interface QuizData {
   leadSource: string;
 }
 
-// Phone number formatting function
-const formatPhoneNumber = (value: string) => {
-  // Remove all non-digit characters
-  const cleaned = value.replace(/\D/g, '');
-  
-  // Only allow 10 digits (US/Canada format)
-  if (cleaned.length > 10) {
-    return cleaned.slice(0, 10);
-  }
-  
-  // Format as (XXX) XXX-XXXX
-  if (cleaned.length === 10) {
-    return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
-  } else if (cleaned.length >= 6) {
-    return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
-  } else if (cleaned.length >= 3) {
-    return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3)}`;
-  }
-  
-  return cleaned;
-};
+// Phone number formatting: (416) 555-1234. A pasted +1 or leading 1 is dropped.
+const formatPhoneNumber = formatPhoneCA;
 
 // Website URL formatting function
 const formatWebsiteUrl = (value: string) => {
@@ -134,18 +116,6 @@ const isValidWebsiteUrl = (url: string) => {
 const Quiz = () => {
   const { toast } = useToast();
   
-  // US States list for autocomplete
-  const usStates = [
-    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", 
-    "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", 
-    "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", 
-    "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", 
-    "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", 
-    "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", 
-    "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", 
-    "Wisconsin", "Wyoming"
-  ];
-  
   // Canadian Provinces list for autocomplete
   const canadianProvinces = [
     "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador",
@@ -168,7 +138,7 @@ const Quiz = () => {
     bankAccountType: "",
     homeownerStatus: "",
     website: "",
-    country: "",
+    country: "CA", // this campaign only takes Canadian businesses
     stateProvince: "",
     leadSource: ""
   });
@@ -984,7 +954,6 @@ const Quiz = () => {
           emailOk &&
           phoneDigits.length >= 10 &&
           quizData.companyName &&
-          quizData.country &&
           quizData.stateProvince
         );
       }
@@ -1281,7 +1250,7 @@ const Quiz = () => {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-2 md:py-4">
+      <div className="container mx-auto px-4 py-2 pb-[calc(7rem+var(--consent-h,0px))] md:py-4 md:pb-4">
         <div className="max-w-2xl mx-auto">
           {/* Progress Header - Condensed layout */}
           <div className="mb-3 md:mb-4">
@@ -1761,23 +1730,9 @@ const Quiz = () => {
                         className="mt-1 md:mt-2 text-base md:text-lg py-2 md:py-3"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="country" className="text-base md:text-lg font-medium">Country</Label>
-                         <select
-                          id="country"
-                          value={quizData.country}
-                          onChange={(e) => setQuizData({...quizData, country: e.target.value, stateProvince: ""})}
-                          className="mt-1 md:mt-2 text-base md:text-lg py-2 md:py-3 w-full rounded-md border border-input bg-background px-3 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        >
-                          <option value="">Select Country</option>
-                          <option value="US">United States</option>
-                          <option value="CA">Canada</option>
-                        </select>
-                      </div>
                       <div>
                         <Label htmlFor="stateProvince" className="text-base md:text-lg font-medium">
-                          {quizData.country === "CA" ? "Province" : quizData.country === "US" ? "State" : "State/Province"}
+                          Province
                         </Label>
                         <Popover open={stateOpen} onOpenChange={setStateOpen}>
                           <PopoverTrigger asChild>
@@ -1786,24 +1741,23 @@ const Quiz = () => {
                               role="combobox"
                               aria-expanded={stateOpen}
                               className="mt-1 md:mt-2 text-base md:text-lg py-2 md:py-3 w-full justify-between font-normal"
-                              disabled={!quizData.country}
                             >
-                              {quizData.stateProvince || (quizData.country === "CA" ? "Select Province" : quizData.country === "US" ? "Select State" : "Select Country First")}
+                              {quizData.stateProvince || "Select province or territory"}
                               <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-full p-0 z-50" align="start">
                             <Command>
                               <CommandInput 
-                                placeholder={`Search ${quizData.country === "CA" ? "provinces" : quizData.country === "US" ? "states" : "locations"}...`} 
+                                placeholder={"Search provinces..."} 
                                 className="h-9" 
                               />
                               <CommandList>
                                 <CommandEmpty>
-                                  No {quizData.country === "CA" ? "province" : quizData.country === "US" ? "state" : "location"} found.
+                                  No province found.
                                 </CommandEmpty>
                                 <CommandGroup>
-                                  {quizData.country === "CA" && canadianProvinces.map((province) => (
+                                  {canadianProvinces.map((province) => (
                                     <CommandItem
                                       key={province}
                                       value={province}
@@ -1821,36 +1775,19 @@ const Quiz = () => {
                                       />
                                     </CommandItem>
                                   ))}
-                                  {quizData.country === "US" && usStates.map((state) => (
-                                    <CommandItem
-                                      key={state}
-                                      value={state}
-                                      onSelect={(currentValue) => {
-                                        setQuizData({...quizData, stateProvince: currentValue === quizData.stateProvince ? "" : state});
-                                        setStateOpen(false);
-                                      }}
-                                    >
-                                      {state}
-                                      <Check
-                                        className={cn(
-                                          "ml-auto h-4 w-4",
-                                          quizData.stateProvince === state ? "opacity-100" : "opacity-0"
-                                        )}
-                                      />
-                                    </CommandItem>
-                                  ))}
-                                </CommandGroup>
+                                                                  </CommandGroup>
                               </CommandList>
                             </Command>
                           </PopoverContent>
                         </Popover>
                       </div>
-                    </div>
                     <div>
-                      <Label htmlFor="phone" className="text-base md:text-lg font-medium">Phone Number (US/Canada)</Label>
+                      <Label htmlFor="phone" className="text-base md:text-lg font-medium">Phone Number</Label>
                       <Input
                         id="phone"
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel-national"
                         value={quizData.phone}
                         onChange={(e) => {
                           const formatted = formatPhoneNumber(e.target.value);
@@ -1858,7 +1795,6 @@ const Quiz = () => {
                         }}
                         placeholder="(555) 123-4567"
                         className="mt-1 md:mt-2 text-base md:text-lg py-2 md:py-3"
-                        maxLength={14}
                       />
                     </div>
                     <div>
@@ -1908,12 +1844,13 @@ const Quiz = () => {
               )}
 
               {/* Navigation: every step advances only with the Next button */}
-                <div className="flex justify-between mt-6 md:mt-8 pt-4 md:pt-6 border-t">
+                {/* Mobile: Back and Next stay pinned to the bottom of the screen, so they never need a scroll. */}
+                <div className="fixed inset-x-0 bottom-[var(--consent-h,0px)] z-40 flex justify-between gap-3 border-t bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-6px_16px_rgba(0,0,0,0.08)] backdrop-blur md:static md:bottom-auto md:z-auto md:mt-8 md:bg-transparent md:px-0 md:pb-0 md:pt-6 md:shadow-none md:backdrop-blur-none">
                   <Button
                     variant="outline"
                     onClick={handleBack}
                     disabled={currentStep === 1}
-                    className="flex items-center text-sm md:text-base py-2 md:py-3"
+                    className="flex h-12 flex-1 items-center justify-center text-base md:h-auto md:flex-none md:text-base md:py-3"
                   >
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Back
@@ -1923,7 +1860,7 @@ const Quiz = () => {
                     variant={currentStep === totalSteps ? "cta-simple" : "default"}
                     onClick={handleNext}
                     disabled={!isStepValid() || isSubmitting}
-                    className="flex items-center text-sm md:text-lg px-6 md:px-8 py-2 md:py-3"
+                    className="flex h-12 flex-[2] items-center justify-center text-base md:h-auto md:flex-none md:text-lg md:px-8 md:py-3"
                   >
                     {currentStep === totalSteps && isSubmitting ? (
                       <>

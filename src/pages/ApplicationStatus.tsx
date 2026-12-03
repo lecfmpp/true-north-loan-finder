@@ -171,16 +171,16 @@ const ApplicationStatus = () => {
           .single();
         
         if (!error && latestQuiz) {
-          const applicationRoute = latestQuiz.country === 'CA' ? '/application-canadian' : '/application-usa';
+          const applicationRoute = '/application-canadian';
           navigate(applicationRoute);
         } else {
           // Default to US application if no country data found
-          navigate('/application-usa');
+          navigate('/application-canadian');
         }
       } catch (error) {
         console.error('Error fetching quiz data:', error);
         // Default to US application if there's an error
-        navigate('/application-usa');
+        navigate('/application-canadian');
       }
     } else {
       // User hasn't done the wizard, send them to the estimator first
