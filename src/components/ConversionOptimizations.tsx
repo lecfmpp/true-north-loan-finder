@@ -27,7 +27,7 @@ export const StrategicCTA = ({
   variant = "primary", 
   size = "lg",
   position = "above-fold",
-  copy = "Get Approved in 24 Hours",
+  copy = "See Your Options in Minutes",
   link = "/loan-estimator",
   context = "general"
 }: StrategicCTAProps) => {
@@ -114,8 +114,8 @@ export const TrustSignals = () => {
         <div className="text-sm text-muted-foreground">Customer Rating</div>
       </div>
       <div className="flex flex-col items-center">
-        <div className="text-2xl font-bold text-primary">24hrs</div>
-        <div className="text-sm text-muted-foreground">Average Approval</div>
+        <div className="text-2xl font-bold text-primary">Fast</div>
+        <div className="text-sm text-muted-foreground">Typical lender decision</div>
       </div>
     </div>
   );
@@ -168,20 +168,20 @@ export const UrgencyMessage = ({ context = "general" }: { context?: string }) =>
     switch (context) {
       case "homepage":
         return {
-          title: "🔥 Funding Rates Increasing Soon",
-          message: "Lock in today's rates before they increase. Limited spots available for this week's funding batch.",
+          title: "🔥 High Demand This Week",
+          message: "See the options that may fit your business. Limited spots available for this week's funding batch.",
           countdown: true
         };
       case "loans":
         return {
-          title: "⚡ Same Week Funding Available",
-          message: "Get approved today, funded by Friday. Only 12 spots left for this week's priority processing.",
+          title: "⚡ Move Fast This Week",
+          message: "See your options today - lenders in our network often move fast. Only 12 spots left for this week's priority processing.",
           countdown: false
         };
       default:
         return {
           title: "⏰ Limited Time Opportunity", 
-          message: "Current promotion ends soon. Apply now to secure preferred rates and fast-track approval.",
+          message: "Current promotion ends soon. Apply now to see the options that may fit your business.",
           countdown: false
         };
     }

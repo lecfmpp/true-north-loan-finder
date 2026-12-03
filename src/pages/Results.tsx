@@ -22,6 +22,7 @@ import { EnhancedApplicationAuth } from "@/components/EnhancedApplicationAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { fireConversion } from "@/lib/tracking";
 
 const Results = () => {
   const [searchParams] = useSearchParams();
@@ -81,37 +82,27 @@ const Results = () => {
     }
   }, [loading, quizResponseId, name, email, navigate]);
 
-  // Fire Google Ads conversion tracking
+  // Fire the lead conversion once per lead, after data has loaded.
+  // NOTE (Fase 1): tier is a PROVISIONAL score-based approximation. True A/B vs
+  // review tiering needs the Fase 2 form fields (Under-450 band, open advances,
+  // bankruptcy). Google Ads records nothing until the labels are set in
+  // src/lib/tracking.ts — this only wires GA4/Meta + the once-per-lead guard.
   useEffect(() => {
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', 'ads_conversion_SUBMIT_LEAD_FORM_1', {});
-    }
-  }, []);
+    if (loading) return;
+    const workingScore = quizData?.score ?? score;
+    const dedupeKey = quizResponseId || quizData?.email || email || undefined;
+    // score >= 70 ~ strong match (provisional A/B); below ~ review lead.
+    const event = workingScore >= 70 ? "qualified_lead" : "lead";
+    fireConversion(event, { dedupeKey });
+  }, [loading, quizResponseId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const calculateLoanTerms = () => {
-    const workingScore = quizData?.score || score;
     const workingAmount = quizData?.loan_amount || loanAmount;
-    
-    // Set rate ranges
-    const minRate = 4.5;
-    const maxRate = 11.0;
-    let speed = "3-5 business days";
-    
-    if (workingScore >= 80) {
-      speed = "24-48 hours";
-    } else if (workingScore >= 70) {
-      speed = "2-3 business days";
-    }
-
-    // Calculate payment range using the min and max rates
-    const minMonthlyPayment = (workingAmount * (minRate / 100 / 12)) / (1 - Math.pow(1 + (minRate / 100 / 12), -36));
-    const maxMonthlyPayment = (workingAmount * (maxRate / 100 / 12)) / (1 - Math.pow(1 + (maxRate / 100 / 12), -36));
-
+    // Honest Fase 1 output: we show only the amount the applicant asked about.
+    // No invented rate, payment, or funding-speed — lenders set those on the
+    // real offer, and we must not imply a quote here.
     return {
       estimatedFunding: workingAmount,
-      fundingSpeed: speed,
-      estimatedRate: `${minRate}% - ${maxRate}%`,
-      estimatedPayment: `$${Math.round(minMonthlyPayment).toLocaleString()} - $${Math.round(maxMonthlyPayment).toLocaleString()}/mo`
     };
   };
 
@@ -222,6 +213,7 @@ const Results = () => {
         finalMonthlyRevenue <= 19999 && 
         hasMinimumBusinessAge) {
       console.log('Redirecting to Merchant Growth from Results');
+      fireConversion('partner_lead', { dedupeKey: quizResponseId || finalEmail || undefined });
       navigate(`/merchant-growth-redirect?${applicationParams.toString()}`);
       return;
     }
@@ -330,45 +322,38 @@ const Results = () => {
               {/* Hook Section */}
               <div className="text-center space-y-4 md:space-y-6 overflow-x-hidden">
                 <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary px-2 break-words">
-                  Excellent! Your profile is a strong match. Here's what you're pre-qualified for.
+                  {finalName ? `${finalName.split(' ')[0]}, your answers meet our first requirements.` : 'Your answers meet our first requirements.'}
                 </h1>
-                
-                {/* Optimized compact layout */}
+                <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto px-2">
+                  The next step is a full application. A lender reviews your business and makes any offer — we don't set rates or terms.
+                </p>
+
+                {/* Honest summary: the amount asked about + what happens next. */}
                 <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-4 md:p-6 border border-green-200">
-                  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6 items-center">
-                    {/* Main funding amount */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 items-center">
+                    {/* Amount requested */}
                     <div className="lg:col-span-1 text-center">
                       <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-green-600 mb-1">
                         ${loanTerms.estimatedFunding.toLocaleString()}
                       </div>
-                      <p className="text-sm md:text-base text-muted-foreground">Estimated Eligible Funding</p>
+                      <p className="text-sm md:text-base text-muted-foreground">Amount you asked about</p>
                     </div>
-                    
-                    {/* Funding details in a row */}
-                    <div className="lg:col-span-3 space-y-3 md:space-y-0 md:grid md:grid-cols-3 md:gap-4">
-                      <Card className="bg-blue-50 border-blue-200">
-                        <CardContent className="text-center space-y-1 p-2 md:p-3">
-                          <Clock className="h-5 w-5 md:h-6 md:w-6 text-blue-500 mx-auto" />
-                          <h3 className="text-xs md:text-sm font-semibold">Funding Speed</h3>
-                          <p className="text-sm md:text-base font-bold text-foreground">{loanTerms.fundingSpeed}</p>
+
+                    {/* What happens next */}
+                    <div className="lg:col-span-2">
+                      <Card className="bg-white/70 border-blue-200">
+                        <CardContent className="space-y-2 p-4 text-left">
+                          <div className="flex items-center gap-2">
+                            <Shield className="h-5 w-5 text-blue-500 flex-shrink-0" />
+                            <h3 className="text-sm md:text-base font-semibold text-foreground">What happens next</h3>
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            Lenders decide based on your real business activity, not a quiz. Complete your
+                            application and we'll match you with lenders in our network who work with
+                            businesses like yours. There's no cost to apply and it won't affect your credit score.
+                          </p>
                         </CardContent>
                       </Card>
-                      <div className="grid grid-cols-2 gap-3 md:contents">
-                        <Card className="bg-green-50 border-green-200">
-                          <CardContent className="text-center space-y-1 p-2 md:p-3">
-                            <TrendingUp className="h-5 w-5 md:h-6 md:w-6 text-green-500 mx-auto" />
-                            <h3 className="text-xs md:text-sm font-semibold">Est. Rate</h3>
-                            <p className="text-sm md:text-base font-bold text-foreground">{loanTerms.estimatedRate}</p>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-purple-50 border-purple-200">
-                          <CardContent className="text-center space-y-1 p-2 md:p-3">
-                            <DollarSign className="h-5 w-5 md:h-6 md:w-6 text-purple-500 mx-auto" />
-                            <h3 className="text-xs md:text-sm font-semibold">Est. Payment</h3>
-                            <p className="text-sm md:text-base font-bold text-foreground">{loanTerms.estimatedPayment}</p>
-                          </CardContent>
-                        </Card>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -378,10 +363,10 @@ const Results = () => {
               <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
                 <CardHeader className="text-center pb-3 md:pb-6">
                   <CardTitle className="text-xl sm:text-2xl md:text-3xl px-2">
-                    Increase your chances of getting better offers filling out a full application.
+                    Improve your chances of better offers by completing a full application.
                   </CardTitle>
                   <p className="text-sm sm:text-base text-muted-foreground mt-2 px-2">
-                    Expect a call from our team of funding specialists in the next 2h.
+                    A funding specialist will review your application and follow up by phone or email.
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4 md:space-y-6 text-center">
@@ -404,8 +389,7 @@ const Results = () => {
                       >
                         <CheckCircle className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2 flex-shrink-0" />
                         <span className="text-center leading-tight break-words">
-                          {authRef.current?.isLoading ? 'Creating Account...' : 
-                           user ? 'Complete Application & Get a Response Today' : 'Complete Application & Get a Response Today'}
+                          {authRef.current?.isLoading ? 'Creating Account...' : 'Complete My Application'}
                         </span>
                       </Button>
                      

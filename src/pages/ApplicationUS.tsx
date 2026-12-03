@@ -1226,7 +1226,7 @@ const ApplicationUS = () => {
   const seoHead = (
     <SEOHead
       title="Business Loan Application | True North Business Loan"
-      description="Complete your business loan application with True North. One application, matched to lenders, with approvals typically in 24-48 hours."
+      description="Complete your business loan application with True North. One application, matched to lenders, with lenders that often decide in 24-48 hours."
       canonicalUrl="https://truenorthbusinessloan.ca/application-usa"
       keywords={["business loan application", "apply for business loan"]}
       structuredData={{

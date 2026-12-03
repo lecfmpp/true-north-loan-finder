@@ -417,7 +417,7 @@ const Quiz = () => {
   const getScoreMessage = (score: number) => {
     if (score >= 85) return {
       title: "Exceptional Candidate!",
-      message: "Your business profile exceeds all key criteria. You qualify for the best rates and highest approval odds with premium lenders.",
+      message: "Your answers are a strong match for several lenders in our network. Rates and terms are set by each lender once they review your business.",
       color: "text-secondary"
     };
     if (score >= 65) return {
@@ -530,7 +530,7 @@ const Quiz = () => {
       {
         name: "IOU Financial",
         description: "Best for established businesses seeking significant term loans up to $1.5M",
-        details: "Specializes in straightforward term loans for established businesses. Partner-driven model with funding often within 24 hours.",
+        details: "Specializes in straightforward term loans for established businesses. Partner-driven model; this lender often funds within a day or two of approval.",
         badge: "Large Amounts",
         badgeVariant: "secondary" as const,
         borderColor: "border-l-secondary",
@@ -922,7 +922,7 @@ const Quiz = () => {
               {/* The "Hook" Section */}
               <CardHeader className="text-center bg-gradient-to-r from-primary/5 to-secondary/5 rounded-t-lg">
                 <CardTitle className="text-3xl font-bold font-sans text-primary mb-2">
-                  Excellent! Your profile is a strong match. Here's what you're pre-qualified for.
+                  Excellent! Your profile is a strong match. Here are the options that may fit your business.
                 </CardTitle>
               </CardHeader>
               
@@ -936,29 +936,25 @@ const Quiz = () => {
                         ${quizData.loanAmount[0].toLocaleString()}
                       </div>
                       <p className="text-lg text-muted-foreground font-medium">
-                        Estimated Eligible Funding
+                        Amount you asked about
                       </p>
                     </div>
 
-                    {/* The Key Metrics */}
+                    {/* The Key Metrics — honest, no invented rate or payment */}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="bg-background/60 rounded-lg p-4 text-center">
-                        <div className="text-2xl font-bold text-primary">24-48h</div>
-                        <div className="text-sm text-muted-foreground">Funding Speed</div>
+                        <div className="text-2xl font-bold text-primary">Fast</div>
+                        <div className="text-sm text-muted-foreground">Funding speed (lender-dependent)</div>
                       </div>
                       <div className="bg-background/60 rounded-lg p-4 text-center">
-                        <div className="text-2xl font-bold text-primary">
-                          {quizData.creditScore === "excellent" ? "8-12%" :
-                           quizData.creditScore === "good" ? "12-18%" :
-                           quizData.creditScore === "fair" ? "18-25%" : "25-35%"}
-                        </div>
-                        <div className="text-sm text-muted-foreground">Est. Rate</div>
+                        <div className="text-2xl font-bold text-primary">No cost</div>
+                        <div className="text-sm text-muted-foreground">to apply</div>
                       </div>
                       <div className="bg-background/60 rounded-lg p-4 text-center col-span-2">
-                        <div className="text-2xl font-bold text-primary">
-                          ${Math.round((quizData.loanAmount[0] * 0.15) / 12).toLocaleString()}/mo
+                        <div className="text-base font-semibold text-foreground">
+                          Lenders set your rate and payment after reviewing your business.
                         </div>
-                        <div className="text-sm text-muted-foreground">Est. Payment</div>
+                        <div className="text-sm text-muted-foreground">We're a broker, not a lender.</div>
                       </div>
                     </div>
                   </div>
@@ -1015,7 +1011,7 @@ const Quiz = () => {
                 {/* The "Call-to-Action" Section */}
                 <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl p-8 text-center border-2 border-yellow-200 shadow-lg">
                   <h3 className="text-3xl font-bold text-primary mb-4">
-                    Unlock Your Official Offers in Under 48 Hours
+                    Unlock Your Official Lender Offers
                   </h3>
                   <p className="text-muted-foreground mb-6 max-w-3xl mx-auto text-lg leading-relaxed">
                     Your application is ready. The final step is a quick 15-minute 'Pre-Offer Call' with a funding advisor. 
@@ -1093,7 +1089,7 @@ const Quiz = () => {
           is a post-interaction state on the same URL. */}
       <SEOHead
         title="Business Loan Estimator | See Options in 60 Seconds"
-        description="Answer a few questions and see the Canadian business loan options you qualify for. $5,000 to $800,000, approvals in 24-48 hours, no hard credit check to start."
+        description="Answer a few questions and see the Canadian business loan options that may fit your business. $5,000 to $800,000, lenders often decide in 24-48 hours, no hard credit check to start."
         canonicalUrl="https://truenorthbusinessloan.ca/loan-estimator"
         keywords={["business loan estimator", "business loan calculator canada", "see loan options", "small business loan quiz"]}
         structuredData={{
@@ -1115,8 +1111,8 @@ const Quiz = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold font-sans text-primary leading-tight mb-2 md:mb-3">
-              Find Out Exactly How Much You Can Borrow 
-              <span className="text-secondary"> & Get It In Your Account Within 48 Hours</span>
+              Find Out How Much You May Qualify For
+              <span className="text-secondary"> & See Your Options in Minutes</span>
             </h2>
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-3 md:mb-4 max-w-2xl mx-auto font-serif">
               No guesswork. No surprises. Just the best options.

@@ -1367,7 +1367,7 @@ const CanadianApplication = () => {
   const seoHead = (
     <SEOHead
       title="Canadian Business Loan Application | True North"
-      description="Apply for a Canadian business loan from $5,000 to $800,000. One application, matched to lenders, with approvals typically in 24-48 hours."
+      description="Apply for a Canadian business loan from $5,000 to $800,000. One application, matched to lenders, with lenders that often decide in 24-48 hours."
       canonicalUrl="https://truenorthbusinessloan.ca/application-canadian"
       keywords={["canadian business loan application", "apply business loan canada"]}
       structuredData={{

@@ -40,7 +40,7 @@ const SmallBusinessLoans = () => {
     {
       icon: <Clock className="h-6 w-6 text-secondary" />,
       title: "Fast Approval",
-      description: "Get approved quickly with our streamlined application process"
+      description: "See your options quickly with our streamlined application process"
     },
     {
       icon: <Building className="h-6 w-6 text-secondary" />,
@@ -124,7 +124,7 @@ const SmallBusinessLoans = () => {
     },
     {
       question: "How quickly can I get a small business loan?",
-      answer: "This is a major advantage over traditional banks. The application process is streamlined, and many alternative lenders can approve and deposit funds into your account in as little as 24 to 48 hours."
+      answer: "This is a major advantage over traditional banks. The application process is streamlined, and lenders in our network often decide in as little as 24 to 48 hours. Once you accept a lender's offer, funds can arrive quickly - the exact timing is set by the lender."
     },
     {
       question: "What documents do I need to apply?",
@@ -154,7 +154,7 @@ const SmallBusinessLoans = () => {
           "@context": "https://schema.org",
           "@type": "FinancialProduct",
           "name": "Small Business Loans - True North Business Loan",
-          "description": "Get small business loans from $10K to $800K with competitive rates starting at Prime + 2%. Fast approval in 24-48 hours.",
+          "description": "Get matched for small business loans from $10K to $800K with competitive rates set by the lender. Lenders often decide in 24-48 hours.",
           "provider": {
             "@type": "Organization",
             "name": "True North Business Loan",
@@ -183,12 +183,12 @@ const SmallBusinessLoans = () => {
             </h1>
             
             <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto font-serif">
-              Competitive rates from Prime + 2%. Use for expansion, equipment, working capital, or any business purpose. Get approved in 24-48 hours from Canada's top lenders.
+              Competitive rates set by the lender. Use for expansion, equipment, working capital, or any business purpose. Lenders in our network often decide in 24-48 hours.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <Button asChild variant="cta" size="xl" className="text-lg px-8 shadow-lg hover:shadow-xl transition-all">
-                <Link to="/loan-estimator">Get Pre-Approved Today →</Link>
+                <Link to="/loan-estimator">See Your Options Today →</Link>
               </Button>
               <Button asChild variant="outline" size="xl" className="text-lg px-8 border-2 hover:bg-primary hover:text-primary-foreground">
                 <Link to="/how-it-works">View Loan Options</Link>
@@ -205,12 +205,12 @@ const SmallBusinessLoans = () => {
                 <div className="text-sm text-muted-foreground">Terms Available</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-primary">24-48 Hours</div>
-                <div className="text-sm text-muted-foreground">Decision Time</div>
+                <div className="text-2xl font-bold text-primary">24-48 Hrs</div>
+                <div className="text-sm text-muted-foreground">Typical lender decision</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-primary">Prime + 2%</div>
-                <div className="text-sm text-muted-foreground">Starting From</div>
+                <div className="text-2xl font-bold text-primary">Competitive</div>
+                <div className="text-sm text-muted-foreground">Rates set by lender</div>
               </div>
             </div>
           </div>
@@ -381,7 +381,7 @@ const SmallBusinessLoans = () => {
                   </div>
                   <div>
                     <div className="font-semibold text-primary mb-1">Interest Rates:</div>
-                    <div className="text-muted-foreground font-serif">Prime + 2% to 15% (varies by credit)</div>
+                    <div className="text-muted-foreground font-serif">Competitive rates set by the lender (vary by credit)</div>
                   </div>
                   <div>
                     <div className="font-semibold text-primary mb-1">Repayment Terms:</div>
@@ -389,7 +389,7 @@ const SmallBusinessLoans = () => {
                   </div>
                   <div>
                     <div className="font-semibold text-primary mb-1">Approval Time:</div>
-                    <div className="text-muted-foreground font-serif">24-48 hours for qualified applicants</div>
+                    <div className="text-muted-foreground font-serif">Lenders often decide within 24-48 hours</div>
                   </div>
                 </CardContent>
               </Card>
