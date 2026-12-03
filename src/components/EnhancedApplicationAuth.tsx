@@ -178,8 +178,8 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
   };
 
   return (
-    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4">
-      <form onSubmit={handleSubmit} className="space-y-6">
+    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
+      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5" autoComplete="on">
         <div>
           <Input
             id="email"
@@ -187,7 +187,9 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
             value={formData.email}
             onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
             placeholder="Enter your email"
-            className={`h-16 text-lg border-2 ${errors.email ? "border-red-500" : "border-green-500 focus-visible:border-green-600"}`}
+            className={`h-12 sm:h-16 text-base sm:text-lg border-2 ${errors.email ? "border-red-500" : "border-green-500 focus-visible:border-green-600"}`}
+            autoComplete="email"
+            inputMode="email"
             disabled
           />
           {errors.email && (
@@ -203,7 +205,8 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
               value={formData.password}
               onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
               placeholder="Create a secure password"
-              className={`h-16 text-lg border-2 pr-12 ${getPasswordStrengthColor()}`}
+              className={`h-12 sm:h-16 text-base sm:text-lg border-2 pr-12 ${getPasswordStrengthColor()}`}
+              autoComplete="new-password"
             />
             <Button
               type="button"
@@ -219,8 +222,8 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
               )}
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Must be at least 8 characters with uppercase, lowercase, and number
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1 text-left">
+            8+ characters with uppercase, lowercase and a number
           </p>
           {errors.password && (
             <p className="text-sm text-red-500 mt-1">{errors.password}</p>
@@ -235,7 +238,8 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
               value={formData.confirmPassword}
               onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
               placeholder="Confirm your password"
-              className={`h-16 text-lg border-2 pr-12 ${getConfirmPasswordColor()}`}
+              className={`h-12 sm:h-16 text-base sm:text-lg border-2 pr-12 ${getConfirmPasswordColor()}`}
+              autoComplete="new-password"
             />
             <Button
               type="button"

@@ -361,16 +361,16 @@ const Results = () => {
 
               {/* Call-to-Action Section */}
               <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-                <CardHeader className="text-center pb-3 md:pb-6">
-                  <CardTitle className="text-xl sm:text-2xl md:text-3xl px-2">
+                <CardHeader className="text-center p-4 pb-2 sm:p-6 md:pb-6">
+                  <CardTitle className="text-lg leading-snug sm:text-2xl md:text-3xl px-0 sm:px-2">
                     Improve your chances of better offers by completing a full application.
                   </CardTitle>
-                  <p className="text-sm sm:text-base text-muted-foreground mt-2 px-2">
+                  <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2 px-0 sm:px-2">
                     A funding specialist will review your application and follow up by phone or email.
                   </p>
                 </CardHeader>
-                <CardContent className="space-y-4 md:space-y-6 text-center">
-                   <div className="space-y-3 md:space-y-4 max-w-2xl mx-auto px-2">
+                <CardContent className="space-y-3 md:space-y-6 text-center p-3 pt-0 sm:p-6 sm:pt-0">
+                   <div className="space-y-2 md:space-y-4 max-w-2xl mx-auto px-0 sm:px-2">
                      {!user && !authLoading && (
                        <EnhancedApplicationAuth 
                          ref={authRef}
@@ -383,7 +383,7 @@ const Results = () => {
                       <Button 
                         size="lg" 
                         onClick={handleStartApplication}
-                        className="bg-green-500 hover:bg-green-600 text-white text-xs sm:text-sm md:text-xl py-4 md:py-6 px-2 md:px-12 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all w-full min-h-[56px] md:min-h-[72px] flex items-center justify-center cursor-pointer"
+                        className="bg-green-500 hover:bg-green-600 text-white text-sm sm:text-base md:text-xl py-3 md:py-6 px-3 md:px-12 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all w-full min-h-[52px] md:min-h-[72px] flex items-center justify-center cursor-pointer"
                         type="button"
                         disabled={authRef.current?.isLoading}
                       >
@@ -393,7 +393,7 @@ const Results = () => {
                         </span>
                       </Button>
                      
-                     <p className="text-xs md:text-sm text-muted-foreground">
+                     <p className="text-[11px] leading-snug md:text-sm text-muted-foreground">
                        A secured account is required to keep your information safe. The analysis will not affect your credit score - this will only be used to get customized offers for you.
                      </p>
                    </div>
