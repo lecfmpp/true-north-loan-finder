@@ -276,6 +276,21 @@ const CanadianApplication = () => {
 
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 
+  // Address shortcuts: tick the box and the address is copied from what was already answered,
+  // and stays in sync if the earlier answer changes.
+  const [same, setSame] = useState({ mailing: true, home: false, home2: false });
+  useEffect(() => {
+    setFormData(prev => {
+      const next = { ...prev };
+      if (same.mailing) next.mailing_address = prev.physical_address;
+      if (same.home) { next.home_address = prev.physical_address; next.city_owner = prev.city; next.state_owner = prev.state; next.zip_owner = prev.zip; }
+      if (same.home2) { next.home_address_2 = next.home_address; next.city_owner_2 = next.city_owner; next.state_owner_2 = next.state_owner; next.zip_owner_2 = next.zip_owner; }
+      const changed = (Object.keys(next) as (keyof typeof next)[]).some(k => next[k] !== prev[k]);
+      return changed ? next : prev;
+    });
+  }, [same, formData.physical_address, formData.city, formData.state, formData.zip, formData.home_address, formData.city_owner, formData.state_owner, formData.zip_owner]);
+  const addressLine = (a: string, c: string, st: string, z: string) => [a, c, st, z].filter(Boolean).join(', ');
+
   const getStepRequiredFields = (step: number): string[] => {
     switch (step) {
       case 1:
@@ -597,13 +612,19 @@ const CanadianApplication = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mailing_address">Mailing Address (if different)</Label>
-                <Input
-                  id="mailing_address"
-                  value={formData.mailing_address}
-                  onChange={(e) => updateFormData('mailing_address', e.target.value)}
-                  placeholder="PO Box 123"
-                />
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="same_mailing" checked={same.mailing} onCheckedChange={(c) => setSame(v => ({ ...v, mailing: c === true }))} />
+                  <Label htmlFor="same_mailing" className="font-normal">Mailing address is the same as the business address</Label>
+                </div>
+                {!same.mailing && (
+                  <Input
+                    id="mailing_address"
+                    aria-label="Mailing address"
+                    value={formData.mailing_address}
+                    onChange={(e) => updateFormData('mailing_address', e.target.value)}
+                    placeholder="PO Box 123"
+                  />
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -886,6 +907,16 @@ const CanadianApplication = () => {
                       />
                   </div>
                   
+                    <div className="flex items-center space-x-2">
+                      <Checkbox id="same_as_business_address" checked={same.home} onCheckedChange={(c) => setSame(v => ({ ...v, home: c === true }))} />
+                      <Label htmlFor="same_as_business_address" className="text-sm font-medium">My home address is the same as the business address</Label>
+                    </div>
+                    {same.home ? (
+                      <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                        Home address: {addressLine(formData.home_address, formData.city_owner, formData.state_owner, formData.zip_owner) || 'fill in the business address above'}
+                      </p>
+                    ) : (
+                      <>
                     <div>
                       <Label htmlFor="home_address" className="text-sm font-medium">Home Address *</Label>
                       <Input
@@ -897,25 +928,6 @@ const CanadianApplication = () => {
                       />
                     </div>
                     
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="same_as_business_address"
-                        checked={formData.home_address === formData.physical_address && 
-                                 formData.city_owner === formData.city && 
-                                 formData.state_owner === formData.state && 
-                                 formData.zip_owner === formData.zip}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            updateFormData('home_address', formData.physical_address);
-                            updateFormData('city_owner', formData.city);
-                            updateFormData('state_owner', formData.state);
-                            updateFormData('zip_owner', formData.zip);
-                          }
-                        }}
-                      />
-                      <Label htmlFor="same_as_business_address" className="text-sm font-medium">Same as Business Address</Label>
-                    </div>
-                  
                   <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="city_owner" className="text-sm font-medium">City *</Label>
@@ -963,6 +975,9 @@ const CanadianApplication = () => {
                         placeholder="M5V 3A8"
                       />
                     </div>
+                  
+                      </>
+                    )}
                   
                   <div className="grid grid-cols-2 gap-3">
                      <div>
@@ -1060,6 +1075,16 @@ const CanadianApplication = () => {
                      />
                    </div>
                    
+                   <div className="flex items-center space-x-2">
+                     <Checkbox id="same_as_owner_home" checked={same.home2} onCheckedChange={(c) => setSame(v => ({ ...v, home2: c === true }))} />
+                     <Label htmlFor="same_as_owner_home" className="text-sm font-medium">Same home address as the primary owner</Label>
+                   </div>
+                   {same.home2 ? (
+                     <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                       Home address: {addressLine(formData.home_address_2, formData.city_owner_2, formData.state_owner_2, formData.zip_owner_2) || 'fill in the primary owner address above'}
+                     </p>
+                   ) : (
+                     <>
                    <div>
                      <Label htmlFor="home_address_2" className="text-sm font-medium">Home Address</Label>
                      <Input
@@ -1116,6 +1141,9 @@ const CanadianApplication = () => {
                        placeholder="M5V 3A8"
                      />
                    </div>
+                   
+                     </>
+                   )}
                    
                    <div className="grid grid-cols-2 gap-3">
                      <div>
