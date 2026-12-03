@@ -11,6 +11,7 @@ import { ArrowLeft, ArrowRight, Building2, User, CreditCard, FileText, CheckCirc
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { QUIZ_PREFILL_COLUMNS, quizPrefillUpdates } from "@/lib/applicationPrefill";
 import { sendApplicationToWisefunnel } from "@/lib/wisefunnelApplication";
 import { ApplicationAuth } from "@/components/ApplicationAuth";
 import Header from "@/components/Header";
@@ -193,7 +194,7 @@ const ApplicationUS = () => {
         if (quizId) {
           const { data, error } = await supabase
             .from('quiz_responses')
-            .select('founding_year, founding_month, founding_day, loan_amount, monthly_revenue, use_of_funds')
+            .select(QUIZ_PREFILL_COLUMNS)
             .eq('id', quizId)
             .maybeSingle();
           if (error) console.error('Error fetching quiz:', error);
@@ -203,7 +204,7 @@ const ApplicationUS = () => {
           if (email) {
             const { data, error } = await supabase
               .from('quiz_responses')
-              .select('founding_year, founding_month, founding_day, loan_amount, monthly_revenue, use_of_funds')
+              .select(QUIZ_PREFILL_COLUMNS)
               .eq('email', email)
               .order('created_at', { ascending: false })
               .limit(1)
@@ -215,28 +216,11 @@ const ApplicationUS = () => {
 
         if (!quiz) return;
 
-        const updates: Partial<USApplicationData> = {};
+        const updates = quizPrefillUpdates(quiz, formData as any, 'US') as any;
         const flags: any = { ...prefilled };
-
-        if (!formData.business_start_date && quiz.founding_year) {
-          const y = quiz.founding_year as number;
-          const m = (quiz.founding_month as number) || 1;
-          const d = (quiz.founding_day as number) || 1;
-          updates.business_start_date = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-          flags.startDate = true;
-        }
-        if (!formData.amount_requested && quiz.loan_amount) {
-          updates.amount_requested = String(quiz.loan_amount);
-          flags.amount = true;
-        }
-        if (!formData.annual_gross_sales && quiz.monthly_revenue) {
-          const annual = Number(quiz.monthly_revenue) * 12;
-          updates.annual_gross_sales = String(annual);
-          flags.annualSales = true;
-        }
-        if (!formData.use_of_funds && quiz.use_of_funds) {
-          updates.use_of_funds = quiz.use_of_funds;
-        }
+        if (updates.business_start_date) flags.startDate = true;
+        if (updates.amount_requested) flags.amount = true;
+        if (updates.annual_gross_sales) flags.annualSales = true;
 
         if (Object.keys(updates).length) {
           setFormData(prev => ({ ...prev, ...updates }));
@@ -928,8 +912,9 @@ const ApplicationUS = () => {
                 </div>
               </div>
 
-              <div>
-                <h3 className="font-semibold mb-3">Secondary Owner (Optional)</h3>
+              <details className="rounded-md border p-3 [&_summary]:cursor-pointer" open={Boolean(formData.principal_owner_name_2)}>
+                <summary className="font-semibold">Secondary owner (optional): tap to add</summary>
+                <div className="mt-3">
                 <div className="space-y-3">
                   <div>
                     <Label htmlFor="principal_owner_name_2" className="text-sm font-medium">Name</Label>
@@ -1076,7 +1061,7 @@ const ApplicationUS = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div></details>
 
               {/* Processing & Documents Section */}
               <div className="border-t pt-6 mt-6">
