@@ -239,10 +239,10 @@ const Partners = () => {
                           <div>
                             <div className="text-xs text-muted-foreground">SPEED</div>
                             <div className="font-semibold text-xs text-primary">
-                              {lender.fundingSpeed ? 
-                                (lender.fundingSpeed.includes('24') ? 'Same Day' : 
-                                 lender.fundingSpeed.includes('day') ? 'Fast' : 
-                                 lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard') 
+                              {lender.fundingSpeed ?
+                                (lender.fundingSpeed.includes('24') ? 'Fast' :
+                                 lender.fundingSpeed.includes('day') ? 'Fast' :
+                                 lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard')
                                 : 'Varies*'}
                             </div>
                           </div>
@@ -435,10 +435,10 @@ const Partners = () => {
                       <TableCell className="py-3 px-3 text-xs">
                         <div className="whitespace-nowrap">
                           <span className="text-secondary font-medium bg-secondary/10 px-2 py-1 rounded">
-                            {lender.fundingSpeed ? 
-                              (lender.fundingSpeed.includes('24') ? 'Same Day' : 
-                               lender.fundingSpeed.includes('day') ? 'Fast' : 
-                               lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard') 
+                            {lender.fundingSpeed ?
+                              (lender.fundingSpeed.includes('24') ? 'Fast' :
+                               lender.fundingSpeed.includes('day') ? 'Fast' :
+                               lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard')
                               : 'Varies*'}
                           </span>
                         </div>

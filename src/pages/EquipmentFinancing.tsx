@@ -95,7 +95,7 @@ const EquipmentFinancing = () => {
     {
       step: "3",
       title: "Get Your Equipment",
-      description: "Once approved, purchase your equipment and start growing your business. Funds are typically available within 24-48 hours of approval."
+      description: "Once a lender approves you, purchase your equipment and start growing your business. After you accept an offer, funds can arrive quickly - the exact timing is set by the lender."
     }
   ];
 
@@ -114,7 +114,7 @@ const EquipmentFinancing = () => {
     },
     {
       question: "How do I qualify for equipment financing in Canada?",
-      answer: "Qualification is often more flexible than for traditional bank loans because the equipment acts as security. Lenders will typically look at your business's time in operation, monthly revenue, and personal credit score. To see exactly what you pre-qualify for, you can use our Business Loan Estimator."
+      answer: "Qualification is often more flexible than for traditional bank loans because the equipment acts as security. Lenders will typically look at your business's time in operation, monthly revenue, and personal credit score. To see the options that may fit your business, you can use our Business Loan Estimator."
     },
     {
       question: "Can I get financing for used equipment?",
@@ -128,7 +128,7 @@ const EquipmentFinancing = () => {
           SEOHead intentionally carries the Service schema only. */}
       <SEOHead
         title="Equipment Financing Canada | Finance Business Equipment"
-        description="Finance business equipment in Canada from $5,000 to $800,000. Preserve working capital, get approvals in 24-48 hours, and use the equipment itself as collateral."
+        description="Finance business equipment in Canada from $5,000 to $800,000. Preserve working capital, with lenders that often decide in 24-48 hours, and use the equipment itself as collateral."
         canonicalUrl="https://truenorthbusinessloan.ca/equipment-financing"
         keywords={["equipment financing canada", "business equipment loan", "finance machinery canada", "equipment leasing canada"]}
         structuredData={{
@@ -180,8 +180,8 @@ const EquipmentFinancing = () => {
                 <div className="text-sm text-muted-foreground">Terms Available</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-primary">Same Day</div>
-                <div className="text-sm text-muted-foreground">Decision</div>
+                <div className="text-2xl font-bold text-primary">Fast</div>
+                <div className="text-sm text-muted-foreground">Decision (lender-dependent)</div>
               </div>
               <div>
                 <div className="text-2xl font-bold text-primary">100%</div>
