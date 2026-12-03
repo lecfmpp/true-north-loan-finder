@@ -635,19 +635,10 @@ const Quiz = () => {
     return lendersWithMatches;
   };
 
-  const handleOptionSelect = async (field: string, value: string) => {
-    const newQuizData = { ...quizData, [field]: value };
-    setQuizData(newQuizData);
-    
-    // Auto-advance to next step with a slight delay for visual feedback
-    setTimeout(() => {
-      if (currentStep === totalSteps) {
-        // Save quiz response to database
-        saveQuizResponse(newQuizData);
-      } else {
-        setCurrentStep(currentStep + 1);
-      }
-    }, 600);
+  // Choosing an option only records the answer. Moving on is always the
+  // visitor's click on the Next button (no automatic advance).
+  const handleOptionSelect = (field: string, value: string) => {
+    setQuizData((prev) => ({ ...prev, [field]: value }));
   };
 
   // Email utilities
@@ -1847,8 +1838,7 @@ const Quiz = () => {
                 </div>
               )}
 
-              {/* Navigation - Show Next button only for steps 1, 3, 4, and 8 */}
-              {(currentStep === 1 || currentStep === 3 || currentStep === 4 || currentStep === 8) && (
+              {/* Navigation: every step advances only with the Next button */}
                 <div className="flex justify-between mt-6 md:mt-8 pt-4 md:pt-6 border-t">
                   <Button
                     variant="outline"
@@ -1879,21 +1869,7 @@ const Quiz = () => {
                     )}
                   </Button>
                 </div>
-              )}
 
-              {/* Back button only for auto-advancing steps */}
-              {(currentStep === 2 || currentStep === 5 || currentStep === 6 || currentStep === 7) && (
-                <div className="flex justify-start mt-6 md:mt-8 pt-4 md:pt-6 border-t">
-                  <Button
-                    variant="outline"
-                    onClick={handleBack}
-                    className="flex items-center text-sm md:text-base py-2 md:py-3"
-                  >
-                    <ArrowLeft className="h-4 w-4 mr-2" />
-                    Back
-                  </Button>
-                </div>
-              )}
             </CardContent>
           </Card>
         </div>
