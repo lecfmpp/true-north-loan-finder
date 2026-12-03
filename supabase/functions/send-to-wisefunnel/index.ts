@@ -17,10 +17,6 @@ const WEBHOOK_BASE =
 const FUNNEL_ID =
   Deno.env.get("WISEFUNNEL_FUNNEL_ID") ??
   "60c95f45-ba9b-4d3c-ad5c-ed1e4b94eec8";
-// The "complete application" is its own CRM form (same workspace, same secret).
-const APPLICATION_FUNNEL_ID =
-  Deno.env.get("WISEFUNNEL_APPLICATION_FUNNEL_ID") ??
-  "2f7cca6e-547d-43ad-aa58-4408daeceb3e";
 const SECRET = Deno.env.get("WISEFUNNEL_WEBHOOK_SECRET");
 
 async function hmacHex(id: string, key: string): Promise<string> {
@@ -54,6 +50,47 @@ async function documentsZipUrl(applicationId: unknown, email: unknown): Promise<
     return `${supabaseUrl}/functions/v1/application-documents-zip?id=${id}&k=${await hmacHex(id, serviceKey)}`;
   }
   return null;
+}
+
+const SB_URL = Deno.env.get("SUPABASE_URL");
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+// A quiz answer set, in the same keys the quiz sends, read from our own database.
+async function loadQuiz(id: unknown): Promise<Record<string, unknown> | null> {
+  const qid = String(id ?? "");
+  if (!SB_URL || !SB_KEY || !/^[0-9a-f-]{36}$/i.test(qid)) return null;
+  const r = await fetch(`${SB_URL}/rest/v1/quiz_responses?id=eq.${qid}&select=*`, {
+    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+  }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const q = (await r.json())?.[0];
+  if (!q || !q.email) return null;
+  return {
+    name: q.name, email: q.email, phone: q.phone, score: q.score, status: "New", country: q.country,
+    website: q.website ?? "", responseId: q.id, loan_amount: q.loan_amount, company_name: q.company_name,
+    credit_score: q.credit_score, use_of_funds: q.use_of_funds, city_province: q.city_province,
+    attribution_url: q.attribution_url, monthly_revenue: q.monthly_revenue, homeowner_status: q.homeowner_status,
+    time_in_business: q.time_in_business, bank_account_type: q.bank_account_type, attribution_channel: q.attribution_channel,
+  };
+}
+
+// Best effort: keep our own copy of the phone the person actually verified.
+async function savePhone(responseId: unknown, digits: string) {
+  const qid = String(responseId ?? "");
+  if (!SB_URL || !SB_KEY || !/^[0-9a-f-]{36}$/i.test(qid) || !/^\d{10}$/.test(digits)) return;
+  await fetch(`${SB_URL}/rest/v1/quiz_responses?id=eq.${qid}`, {
+    method: "PATCH",
+    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ phone: digits }),
+  }).catch(() => {});
+}
+
+// One lead per person. The quiz makes it; the complete application adds to the same lead and raises its score.
+const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+function leadScore(quizScore: unknown, complete: boolean, docs: number) {
+  const base = Number(quizScore);
+  if (!Number.isFinite(base)) return undefined;
+  return clamp(base + (complete ? 5 : 0) + (docs > 0 ? 5 : 0));
 }
 
 /**
@@ -112,12 +149,34 @@ serve(async (req) => {
       );
     }
 
-    const { form, ...forwarded } = body as Record<string, unknown>;
-    if (form === "application" && Number(forwarded.documents_uploaded) > 0) {
-      const link = await documentsZipUrl(forwarded.application_id, forwarded.email).catch(() => null);
-      if (link) forwarded.documents_zip_url = link;
+    const { form, ...incoming } = body as Record<string, unknown>;
+    let forwarded: Record<string, unknown> = incoming;
+    if (form === "application") {
+      // The application's own e-mail is the account's, so look the person up by their quiz instead.
+      const appEmail = incoming.email;
+      const docs = Number(incoming.documents_uploaded) || 0;
+      const quiz = await loadQuiz(incoming.quiz_response_id);
+      const link = docs > 0 ? await documentsZipUrl(incoming.application_id, appEmail).catch(() => null) : null;
+      const { stage: _s, use_of_funds, province_state, email: _e, phone: _p, name: _n, first_name: _f, last_name: _l, ...appFields } = incoming;
+      forwarded = {
+        ...(quiz ?? { name: incoming.name, email: incoming.email, phone: incoming.phone, first_name: incoming.first_name, last_name: incoming.last_name }),
+        ...appFields,
+        app_use_of_funds: use_of_funds,
+        app_province: province_state,
+        stage: "complete_application",
+        info_level: docs > 0 ? "Complete application + documents" : "Complete application",
+        ...(link ? { documents_zip_url: link } : {}),
+      };
+      const sc = leadScore(quiz?.score, true, docs);
+      if (sc !== undefined) forwarded.lead_score = sc;
+      if (quiz && quiz.name) { const sp = splitName(quiz.name); forwarded.first_name = sp.first_name; forwarded.last_name = sp.last_name; }
+    } else {
+      forwarded = { ...incoming, stage: "initial_application", info_level: "Quiz" };
+      const sc = leadScore(incoming.score, false, 0);
+      if (sc !== undefined) forwarded.lead_score = sc;
+      if (incoming.responseId && incoming.phone) await savePhone(incoming.responseId, String(incoming.phone).replace(/\D/g, "").slice(-10));
     }
-    const funnelId = form === "application" ? APPLICATION_FUNNEL_ID : FUNNEL_ID;
+    const funnelId = FUNNEL_ID;
     const url = `${WEBHOOK_BASE}?funnel_id=${encodeURIComponent(funnelId)}&secret=${encodeURIComponent(SECRET)}`;
 
     const wfRes = await fetch(url, {
