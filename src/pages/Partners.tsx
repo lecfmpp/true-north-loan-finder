@@ -71,26 +71,6 @@ const Partners = () => {
       bgGradient: "from-accent/10 to-transparent"
     },
     {
-      id: "merchant-growth",
-      name: "Merchant Growth",
-      logo: "/lovable-uploads/77b173e0-4da2-4b65-a106-fddb77e38ed9.png",
-      tagline: "A great all-around option with specialized financing for E-commerce businesses",
-      description: "A Canadian lender providing a variety of financing solutions, including specialized e-commerce financing, with an emphasis on a fast and simple application process.",
-      products: ["Term Financing", "Line of Credit", "E-commerce Financing"],
-      fundingRange: "$5,000 to $800,000",
-      termLength: null,
-      fundingSpeed: null,
-      minTimeInBusiness: "6 months",
-      minRevenue: "$10,000 / month",
-      minCreditScore: null,
-      idealProfile: "A good all-around option for many SMEs, but particularly strong for e-commerce businesses needing capital for ad spend or inventory.",
-      badge: "E-commerce",
-      badgeVariant: "secondary" as const,
-      icon: Users,
-      borderColor: "border-l-secondary",
-      bgGradient: "from-secondary/5 to-transparent"
-    },
-    {
       id: "2m7-financial",
       name: "2M7 Financial Solutions",
       logo: "/lovable-uploads/7076f51c-91be-4e0f-9ca9-1d7b58a2102f.png",
@@ -239,10 +219,10 @@ const Partners = () => {
                           <div>
                             <div className="text-xs text-muted-foreground">SPEED</div>
                             <div className="font-semibold text-xs text-primary">
-                              {lender.fundingSpeed ? 
-                                (lender.fundingSpeed.includes('24') ? 'Same Day' : 
-                                 lender.fundingSpeed.includes('day') ? 'Fast' : 
-                                 lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard') 
+                              {lender.fundingSpeed ?
+                                (lender.fundingSpeed.includes('24') ? 'Fast' :
+                                 lender.fundingSpeed.includes('day') ? 'Fast' :
+                                 lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard')
                                 : 'Varies*'}
                             </div>
                           </div>
@@ -435,10 +415,10 @@ const Partners = () => {
                       <TableCell className="py-3 px-3 text-xs">
                         <div className="whitespace-nowrap">
                           <span className="text-secondary font-medium bg-secondary/10 px-2 py-1 rounded">
-                            {lender.fundingSpeed ? 
-                              (lender.fundingSpeed.includes('24') ? 'Same Day' : 
-                               lender.fundingSpeed.includes('day') ? 'Fast' : 
-                               lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard') 
+                            {lender.fundingSpeed ?
+                              (lender.fundingSpeed.includes('24') ? 'Fast' :
+                               lender.fundingSpeed.includes('day') ? 'Fast' :
+                               lender.fundingSpeed.includes('Fast') ? 'Fast' : 'Standard')
                               : 'Varies*'}
                           </span>
                         </div>

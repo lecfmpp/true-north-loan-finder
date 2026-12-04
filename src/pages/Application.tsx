@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { sendApplicationToWisefunnel } from "@/lib/wisefunnelApplication";
 import { ApplicationAuth } from "@/components/ApplicationAuth";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -585,6 +586,9 @@ const Application = () => {
       } catch (emailError) {
         console.error('Error sending application email:', emailError);
       }
+
+      // Complete application -> WiseFunnel CRM (no SSN / DOB / tax ids / documents)
+      await sendApplicationToWisefunnel('usa', submissionData as any, data.id);
 
       try {
         await supabase.functions.invoke('send-admin-notification', {

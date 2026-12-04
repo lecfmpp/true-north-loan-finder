@@ -42,13 +42,15 @@
     <!-- Google AdSense (publisher ca-pub-8683510933527854) -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8683510933527854"
             crossorigin="anonymous"></script>
+
+    <!-- WiseFunnel visit tracking -->
+    <script async src="https://wisefunnel.io/wf.js" data-site="60c95f45-ba9b-4d3c-ad5c-ed1e4b94eec8"></script>
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Merriweather:wght@400;700&display=swap"></noscript>
     
     <!-- Preload Critical Assets -->
     <link rel="preload" href="/lovable-uploads/b490bc99-b9b3-432b-aac9-6a6af67fd9fc.png" as="image" fetchpriority="high">
     <link rel="preload" href="/lovable-uploads/eae8a3b3-6d86-4fe4-9e17-17b808de0d2e.png" as="image">
-    <link rel="modulepreload" href="/src/main.tsx">
     <style>
       /* Critical CSS - Inline this for fastest rendering */
       
@@ -134,9 +136,11 @@
         
         gtag.onload = function() {
           window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-3TZTL45442');
+          // Expose gtag globally so conversion tracking (src/lib/tracking.ts) can call it.
+          window.gtag = function(){ window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', 'G-3TZTL45442');        // GA4
+          window.gtag('config', 'AW-16458367327');      // Google Ads (conversions via send_to label)
         };
       });
       
@@ -181,7 +185,7 @@
       },
       "contactPoint": {
         "@type": "ContactPoint",
-        "telephone": "1-800-TRUE-NORTH",
+        "email": "info@truenorthbusinessloan.ca",
         "contactType": "customer service"
       },
       "sameAs": [

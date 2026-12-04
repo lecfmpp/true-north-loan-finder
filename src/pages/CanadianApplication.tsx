@@ -1,3 +1,4 @@
+import { formatPhoneCA, formatPostalCA, formatSIN, formatBN, formatPercent, formatDollars } from '@/lib/fieldFormat';
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,11 +12,15 @@ import { ArrowLeft, ArrowRight, Building2, User, CreditCard, FileText, CheckCirc
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { QUIZ_PREFILL_COLUMNS, quizPrefillUpdates } from "@/lib/applicationPrefill";
+import { sendApplicationToWisefunnel } from "@/lib/wisefunnelApplication";
 import { ApplicationAuth } from "@/components/ApplicationAuth";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/hooks/use-auth";
+import Consent, { CONSENT_TEXT } from "@/components/funnel/Consent";
+import { STATEMENT_MONTHS } from "@/lib/partnerMatch";
 
 interface CanadianApplicationData {
   // Business Information
@@ -87,32 +92,10 @@ const CanadianApplication = () => {
   const [searchParams] = useSearchParams();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [prefilled, setPrefilled] = useState({ startDate: false, amount: false, annualSales: false });
   const { user, loading } = useAuth();
   const totalSteps = 2;
-  
-  // Redirect Canadian leads with $10k-$19,999 monthly revenue and minimum 6 months in business to Merchant Growth if they reached here by mistake
-  useEffect(() => {
-    const revenueParam = parseInt(searchParams.get('monthlyRevenue') || searchParams.get('revenue') || '0', 10);
-    const timeInBusiness = searchParams.get('timeInBusiness') || '';
-    const hasMinimumBusinessAge = timeInBusiness !== 'startup';
-    // Since this is the Canadian application, treat as CA context
-    if (revenueParam >= 10000 && revenueParam <= 19999 && hasMinimumBusinessAge) {
-      const params = new URLSearchParams({
-        amount: searchParams.get('loanAmount') || '0',
-        name: searchParams.get('name') || '',
-        email: searchParams.get('email') || '',
-        phone: searchParams.get('phone') || '',
-        score: searchParams.get('score') || '',
-        responseId: searchParams.get('quizResponseId') || '',
-        revenue: String(revenueParam),
-        company: searchParams.get('company') || '',
-        country: 'CA',
-        submitted: 'true'
-      });
-      navigate(`/merchant-growth-redirect?${params.toString()}`, { replace: true });
-    }
-  }, [navigate, searchParams]);
   
   const [formData, setFormData] = useState<CanadianApplicationData>({
     legal_business_name: "",
@@ -214,7 +197,7 @@ const CanadianApplication = () => {
         if (quizId) {
           const { data, error } = await supabase
             .from('quiz_responses')
-            .select('founding_year, founding_month, founding_day, loan_amount, monthly_revenue, use_of_funds')
+            .select(QUIZ_PREFILL_COLUMNS)
             .eq('id', quizId)
             .maybeSingle();
           if (error) console.error('Error fetching quiz:', error);
@@ -224,7 +207,7 @@ const CanadianApplication = () => {
           if (email) {
             const { data, error } = await supabase
               .from('quiz_responses')
-              .select('founding_year, founding_month, founding_day, loan_amount, monthly_revenue, use_of_funds')
+              .select(QUIZ_PREFILL_COLUMNS)
               .eq('email', email)
               .order('created_at', { ascending: false })
               .limit(1)
@@ -236,28 +219,11 @@ const CanadianApplication = () => {
 
         if (!quiz) return;
 
-        const updates: Partial<CanadianApplicationData> = {};
+        const updates = quizPrefillUpdates(quiz, formData as any, 'CA') as any;
         const flags: any = { ...prefilled };
-
-        if (!formData.business_start_date && quiz.founding_year) {
-          const y = quiz.founding_year as number;
-          const m = (quiz.founding_month as number) || 1;
-          const d = (quiz.founding_day as number) || 1;
-          updates.business_start_date = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-          flags.startDate = true;
-        }
-        if (!formData.amount_requested && quiz.loan_amount) {
-          updates.amount_requested = String(quiz.loan_amount);
-          flags.amount = true;
-        }
-        if (!formData.annual_gross_sales && quiz.monthly_revenue) {
-          const annual = Number(quiz.monthly_revenue) * 12;
-          updates.annual_gross_sales = String(annual);
-          flags.annualSales = true;
-        }
-        if (!formData.use_of_funds && quiz.use_of_funds) {
-          updates.use_of_funds = quiz.use_of_funds;
-        }
+        if (updates.business_start_date) flags.startDate = true;
+        if (updates.amount_requested) flags.amount = false;
+        if (updates.annual_gross_sales) flags.annualSales = false;
 
         if (Object.keys(updates).length) {
           setFormData(prev => ({ ...prev, ...updates }));
@@ -270,21 +236,47 @@ const CanadianApplication = () => {
     run();
   }, [searchParams, formData.quiz_response_id, user]);
 
+  // Masks by field: what is typed or pasted is cleaned to the right characters and length.
+  const FIELD_MASKS: Partial<Record<keyof CanadianApplicationData, (v: string) => string>> = {
+    business_phone: formatPhoneCA, business_fax: formatPhoneCA, landlord_or_bank_phone: formatPhoneCA,
+    home_phone: formatPhoneCA, cell_phone: formatPhoneCA, home_phone_2: formatPhoneCA, cell_phone_2: formatPhoneCA,
+    zip: formatPostalCA, zip_owner: formatPostalCA, zip_owner_2: formatPostalCA,
+    ssn: formatSIN, ssn_2: formatSIN, federal_tax_id: formatBN,
+    ownership_percentage: formatPercent, ownership_percentage_2: formatPercent,
+    annual_gross_sales: formatDollars, amount_requested: formatDollars,
+  };
   const updateFormData = (field: keyof CanadianApplicationData, value: any) => {
+    const mask = FIELD_MASKS[field];
+    const next = mask && typeof value === 'string' ? mask(value) : value;
     setFormData(prev => ({
       ...prev,
-      [field]: value
+      [field]: next
     }));
   };
 
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+
+  // Address shortcuts: tick the box and the address is copied from what was already answered,
+  // and stays in sync if the earlier answer changes.
+  const [same, setSame] = useState({ mailing: true, home: false, home2: false });
+  useEffect(() => {
+    setFormData(prev => {
+      const next = { ...prev };
+      if (same.mailing) next.mailing_address = prev.physical_address;
+      if (same.home) { next.home_address = prev.physical_address; next.city_owner = prev.city; next.state_owner = prev.state; next.zip_owner = prev.zip; }
+      if (same.home2) { next.home_address_2 = next.home_address; next.city_owner_2 = next.city_owner; next.state_owner_2 = next.state_owner; next.zip_owner_2 = next.zip_owner; }
+      const changed = (Object.keys(next) as (keyof typeof next)[]).some(k => next[k] !== prev[k]);
+      return changed ? next : prev;
+    });
+  }, [same, formData.physical_address, formData.city, formData.state, formData.zip, formData.home_address, formData.city_owner, formData.state_owner, formData.zip_owner]);
+  const addressLine = (a: string, c: string, st: string, z: string) => [a, c, st, z].filter(Boolean).join(', ');
 
   const getStepRequiredFields = (step: number): string[] => {
     switch (step) {
       case 1:
         return ['legal_business_name', 'physical_address', 'city', 'state', 'zip', 'business_phone', 'type_of_entity', 'federal_tax_id', 'business_start_date', 'annual_gross_sales', 'amount_requested', 'use_of_funds'];
       case 2:
-        return ['principal_owner_name', 'ownership_percentage', 'ssn', 'dob', 'home_address', 'city_owner', 'state_owner', 'zip_owner', 'email_address'];
+        return ['principal_owner_name', 'ownership_percentage', 'dob', 'home_address', 'city_owner', 'state_owner', 'zip_owner', 'email_address'];
       case 3:
         return [];
       case 4:
@@ -460,7 +452,7 @@ const CanadianApplication = () => {
         outstanding_balance: formData.outstanding_balance ? parseInt(formData.outstanding_balance) : null,
         principal_owner_name: formData.principal_owner_name,
         ownership_percentage: parseInt(formData.ownership_percentage),
-        ssn: formData.ssn,
+        ssn: "", // SIN is no longer collected on the web form; the column is NOT NULL
         dob: formData.dob,
         home_address: formData.home_address,
         city_owner: formData.city_owner,
@@ -471,7 +463,7 @@ const CanadianApplication = () => {
         email_address: formData.email_address,
         principal_owner_name_2: formData.principal_owner_name_2 || null,
         ownership_percentage_2: formData.ownership_percentage_2 ? parseInt(formData.ownership_percentage_2) : null,
-        ssn_2: formData.ssn_2 || null,
+        ssn_2: null,
         dob_2: formData.dob_2 || null,
         home_address_2: formData.home_address_2 || null,
         city_owner_2: formData.city_owner_2 || null,
@@ -512,6 +504,9 @@ const CanadianApplication = () => {
       } catch (emailError) {
         console.error('Error sending application email:', emailError);
       }
+
+      // Complete application -> WiseFunnel CRM (no SSN / DOB / tax ids / documents)
+      await sendApplicationToWisefunnel('canadian', { ...submissionData, consent_accepted_at: new Date().toISOString(), consent_text: CONSENT_TEXT } as any, data.id);
 
       try {
         await supabase.functions.invoke('send-admin-notification', {
@@ -597,13 +592,19 @@ const CanadianApplication = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mailing_address">Mailing Address (if different)</Label>
-                <Input
-                  id="mailing_address"
-                  value={formData.mailing_address}
-                  onChange={(e) => updateFormData('mailing_address', e.target.value)}
-                  placeholder="PO Box 123"
-                />
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="same_mailing" checked={same.mailing} onCheckedChange={(c) => setSame(v => ({ ...v, mailing: c === true }))} />
+                  <Label htmlFor="same_mailing" className="font-normal">Mailing address is the same as the business address</Label>
+                </div>
+                {!same.mailing && (
+                  <Input
+                    id="mailing_address"
+                    aria-label="Mailing address"
+                    value={formData.mailing_address}
+                    onChange={(e) => updateFormData('mailing_address', e.target.value)}
+                    placeholder="PO Box 123"
+                  />
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -644,6 +645,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="zip">Postal Code *</Label>
                   <Input
                     id="zip"
+                     autoComplete="postal-code" autoCapitalize="characters"
                     value={formData.zip}
                     onChange={(e) => updateFormData('zip', e.target.value)}
                     className={getFieldValidationClass('zip', getStepRequiredFields(1))}
@@ -657,6 +659,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="business_phone">Business Phone *</Label>
                   <Input
                     id="business_phone"
+                     type="tel" inputMode="tel" autoComplete="tel-national"
                     value={formData.business_phone}
                     onChange={(e) => updateFormData('business_phone', e.target.value)}
                     className={getFieldValidationClass('business_phone', getStepRequiredFields(1))}
@@ -667,6 +670,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="business_fax">Business Fax</Label>
                   <Input
                     id="business_fax"
+                     type="tel" inputMode="tel"
                     value={formData.business_fax}
                     onChange={(e) => updateFormData('business_fax', e.target.value)}
                     placeholder="(416) 123-4568"
@@ -693,6 +697,7 @@ const CanadianApplication = () => {
                   <Label htmlFor="federal_tax_id">Business Number *</Label>
                   <Input
                     id="federal_tax_id"
+                     inputMode="text" autoCapitalize="characters"
                     value={formData.federal_tax_id}
                     onChange={(e) => updateFormData('federal_tax_id', e.target.value)}
                     className={getFieldValidationClass('federal_tax_id', getStepRequiredFields(1))}
@@ -733,7 +738,8 @@ const CanadianApplication = () => {
                   <Label htmlFor="annual_gross_sales">Annual Gross Sales (CAD) *</Label>
                   <Input
                     id="annual_gross_sales"
-                    type="number"
+                     inputMode="numeric"
+                    type="text"
                     value={formData.annual_gross_sales}
                     onChange={(e) => updateFormData('annual_gross_sales', e.target.value)}
                     className={getFieldValidationClass('annual_gross_sales', getStepRequiredFields(1))}
@@ -748,7 +754,8 @@ const CanadianApplication = () => {
                   <Label htmlFor="amount_requested">Amount Requested (CAD) *</Label>
                   <Input
                     id="amount_requested"
-                    type="number"
+                     inputMode="numeric"
+                    type="text"
                     value={formData.amount_requested}
                     onChange={(e) => updateFormData('amount_requested', e.target.value)}
                     className={getFieldValidationClass('amount_requested', getStepRequiredFields(1))}
@@ -844,9 +851,8 @@ const CanadianApplication = () => {
                       <Label htmlFor="ownership_percentage" className="text-sm font-medium">Ownership % *</Label>
                          <Input
                            id="ownership_percentage"
-                           type="number"
-                           min="1"
-                           max="100"
+                            inputMode="numeric"
+                           type="text"
                            value={formData.ownership_percentage}
                            onChange={(e) => updateFormData('ownership_percentage', e.target.value)}
                            className={getFieldValidationClass('ownership_percentage', getStepRequiredFields(2))}
@@ -854,24 +860,6 @@ const CanadianApplication = () => {
                            required
                          />
                     </div>
-                     <div>
-                       <Label htmlFor="ssn" className="text-sm font-medium">SIN *</Label>
-                       <Input
-                         id="ssn"
-                           value={formData.ssn}
-                           onChange={(e) => {
-                             const value = e.target.value.replace(/\D/g, '');
-                             if (value.length <= 9) {
-                               const formatted = value.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
-                               updateFormData('ssn', formatted);
-                             }
-                           }}
-                           className={getFieldValidationClass('ssn', getStepRequiredFields(2))}
-                           placeholder="123 456 789"
-                           maxLength={11}
-                           required
-                       />
-                     </div>
                   </div>
                   
                   <div>
@@ -886,6 +874,16 @@ const CanadianApplication = () => {
                       />
                   </div>
                   
+                    <div className="flex items-center space-x-2">
+                      <Checkbox id="same_as_business_address" checked={same.home} onCheckedChange={(c) => setSame(v => ({ ...v, home: c === true }))} />
+                      <Label htmlFor="same_as_business_address" className="text-sm font-medium">My home address is the same as the business address</Label>
+                    </div>
+                    {same.home ? (
+                      <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                        Home address: {addressLine(formData.home_address, formData.city_owner, formData.state_owner, formData.zip_owner) || 'fill in the business address above'}
+                      </p>
+                    ) : (
+                      <>
                     <div>
                       <Label htmlFor="home_address" className="text-sm font-medium">Home Address *</Label>
                       <Input
@@ -897,25 +895,6 @@ const CanadianApplication = () => {
                       />
                     </div>
                     
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="same_as_business_address"
-                        checked={formData.home_address === formData.physical_address && 
-                                 formData.city_owner === formData.city && 
-                                 formData.state_owner === formData.state && 
-                                 formData.zip_owner === formData.zip}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            updateFormData('home_address', formData.physical_address);
-                            updateFormData('city_owner', formData.city);
-                            updateFormData('state_owner', formData.state);
-                            updateFormData('zip_owner', formData.zip);
-                          }
-                        }}
-                      />
-                      <Label htmlFor="same_as_business_address" className="text-sm font-medium">Same as Business Address</Label>
-                    </div>
-                  
                   <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label htmlFor="city_owner" className="text-sm font-medium">City *</Label>
@@ -956,37 +935,40 @@ const CanadianApplication = () => {
                       <Label htmlFor="zip_owner" className="text-sm font-medium">Postal Code *</Label>
                       <Input
                         id="zip_owner"
+                         autoComplete="postal-code" autoCapitalize="characters"
                         value={formData.zip_owner}
                         onChange={(e) => updateFormData('zip_owner', e.target.value)}
                         className={getFieldValidationClass('zip_owner', getStepRequiredFields(2))}
                         placeholder="M5V 3A8"
-                        maxLength={7}
                       />
                     </div>
+                  
+                      </>
+                    )}
                   
                   <div className="grid grid-cols-2 gap-3">
                      <div>
                        <Label htmlFor="home_phone" className="text-sm font-medium">Home Phone</Label>
                        <Input
                          id="home_phone"
+                          inputMode="tel" autoComplete="tel-national"
                          type="tel"
                          value={formData.home_phone}
                          onChange={(e) => updateFormData('home_phone', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                      <div>
                        <Label htmlFor="cell_phone" className="text-sm font-medium">Cell Phone</Label>
                        <Input
                          id="cell_phone"
+                          inputMode="tel" autoComplete="tel-national"
                          type="tel"
                          value={formData.cell_phone}
                          onChange={(e) => updateFormData('cell_phone', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                   </div>
@@ -1008,8 +990,9 @@ const CanadianApplication = () => {
                 </div>
               </div>
               
-              <div>
-                 <h3 className="font-semibold mb-3">Secondary Owner (Optional)</h3>
+              <details className="rounded-md border p-3 [&_summary]:cursor-pointer" open={Boolean(formData.principal_owner_name_2)}>
+                 <summary className="font-semibold">Secondary owner (optional): tap to add</summary>
+                 <div className="mt-3">
                  <div className="space-y-3">
                    <div>
                      <Label htmlFor="principal_owner_name_2" className="text-sm font-medium">Name</Label>
@@ -1026,30 +1009,12 @@ const CanadianApplication = () => {
                         <Label htmlFor="ownership_percentage_2" className="text-sm font-medium">Ownership %</Label>
                         <Input
                           id="ownership_percentage_2"
-                          type="number"
-                          min="1"
-                          max="100"
+                           inputMode="numeric"
+                          type="text"
                           value={formData.ownership_percentage_2}
                           onChange={(e) => updateFormData('ownership_percentage_2', e.target.value)}
                           className="mt-1"
                           placeholder="%"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="ssn_2" className="text-sm font-medium">SIN</Label>
-                        <Input
-                          id="ssn_2"
-                          value={formData.ssn_2}
-                          onChange={(e) => {
-                            const value = e.target.value.replace(/\D/g, '');
-                            if (value.length <= 9) {
-                              const formatted = value.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
-                              updateFormData('ssn_2', formatted);
-                            }
-                          }}
-                          className="mt-1"
-                          placeholder="123 456 789"
-                          maxLength={11}
                         />
                       </div>
                    </div>
@@ -1065,6 +1030,16 @@ const CanadianApplication = () => {
                      />
                    </div>
                    
+                   <div className="flex items-center space-x-2">
+                     <Checkbox id="same_as_owner_home" checked={same.home2} onCheckedChange={(c) => setSame(v => ({ ...v, home2: c === true }))} />
+                     <Label htmlFor="same_as_owner_home" className="text-sm font-medium">Same home address as the primary owner</Label>
+                   </div>
+                   {same.home2 ? (
+                     <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                       Home address: {addressLine(formData.home_address_2, formData.city_owner_2, formData.state_owner_2, formData.zip_owner_2) || 'fill in the primary owner address above'}
+                     </p>
+                   ) : (
+                     <>
                    <div>
                      <Label htmlFor="home_address_2" className="text-sm font-medium">Home Address</Label>
                      <Input
@@ -1114,37 +1089,40 @@ const CanadianApplication = () => {
                      <Label htmlFor="zip_owner_2" className="text-sm font-medium">Postal Code</Label>
                      <Input
                        id="zip_owner_2"
+                        autoComplete="postal-code" autoCapitalize="characters"
                        value={formData.zip_owner_2}
                        onChange={(e) => updateFormData('zip_owner_2', e.target.value)}
                        className="mt-1"
                        placeholder="M5V 3A8"
-                       maxLength={7}
                      />
                    </div>
+                   
+                     </>
+                   )}
                    
                    <div className="grid grid-cols-2 gap-3">
                      <div>
                        <Label htmlFor="home_phone_2" className="text-sm font-medium">Home Phone</Label>
                        <Input
                          id="home_phone_2"
+                          inputMode="tel"
                          type="tel"
                          value={formData.home_phone_2}
                          onChange={(e) => updateFormData('home_phone_2', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                      <div>
                        <Label htmlFor="cell_phone_2" className="text-sm font-medium">Cell Phone</Label>
                        <Input
                          id="cell_phone_2"
+                          inputMode="tel"
                          type="tel"
                          value={formData.cell_phone_2}
                          onChange={(e) => updateFormData('cell_phone_2', e.target.value)}
                          className="mt-1"
                          placeholder="(555) 123-4567"
-                         maxLength={14}
                        />
                      </div>
                    </div>
@@ -1160,7 +1138,7 @@ const CanadianApplication = () => {
                      />
                    </div>
                   </div>
-               </div>
+               </div></details>
 
                {/* Processing & Documents Section */}
                <div className="border-t pt-6 mt-6">
@@ -1212,24 +1190,16 @@ const CanadianApplication = () => {
                    <div className="border-t pt-4">
                      <div className="flex items-center gap-2 mb-3">
                        <Upload className="h-4 w-4 text-primary" />
-                       <h4 className="font-semibold">Required Documents</h4>
+                       <h4 className="font-semibold">Documents to upload</h4>
                      </div>
                      
-                     <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800 mb-4">
-                       <div className="flex items-start gap-2">
-                         <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                         <div className="text-xs">
-                           <p className="font-medium text-blue-800 dark:text-blue-200 mb-1">
-                             📱 Mobile Upload Tips:
-                           </p>
-                           <ul className="list-disc pl-3 space-y-1 text-blue-700 dark:text-blue-300">
-                             <li>Use banking app to download statements as PDFs</li>
-                             <li>Take clear photos if documents are physical</li>
-                             <li>Upload files one by one for better results</li>
-                           </ul>
-                         </div>
-                       </div>
-                     </div>
+                     {/* PENDING CLARIO: document list and number of months */}
+                     <ul className="mb-4 list-disc space-y-1 pl-5 text-sm">
+                       <li>{STATEMENT_MONTHS} of business bank statements (PDF)</li>
+                       <li>Photo ID of the owner or guarantor</li>
+                       <li>Articles of incorporation or provincial business registration</li>
+                     </ul>
+                     <p className="mb-4 text-[13px] text-muted-foreground">A funding partner may also ask for a read-only bank connection.</p>
 
                      <div className="relative">
                        <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center hover:border-primary/50 transition-colors">
@@ -1367,7 +1337,7 @@ const CanadianApplication = () => {
   const seoHead = (
     <SEOHead
       title="Canadian Business Loan Application | True North"
-      description="Apply for a Canadian business loan from $5,000 to $800,000. One application, matched to lenders, with approvals typically in 24-48 hours."
+      description="Apply for a Canadian business loan from $5,000 to $800,000. One application, matched to lenders, with lenders that often decide in 24-48 hours."
       canonicalUrl="https://truenorthbusinessloan.ca/application-canadian"
       keywords={["canadian business loan application", "apply business loan canada"]}
       structuredData={{
@@ -1415,6 +1385,10 @@ const CanadianApplication = () => {
 
           {renderStep()}
 
+          {currentStep === totalSteps && (
+            <div className="mt-6"><Consent checked={consent} onChange={setConsent} /></div>
+          )}
+
           <div className="flex justify-between mt-8">
             <Button
               variant="outline"
@@ -1428,7 +1402,7 @@ const CanadianApplication = () => {
             {currentStep === totalSteps ? (
               <Button
                 onClick={handleSubmit}
-                disabled={isSubmitting}
+                disabled={isSubmitting || !consent}
                 className="min-w-[120px]"
               >
                 {isSubmitting ? (

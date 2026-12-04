@@ -52,12 +52,12 @@ const HowItWorks = () => {
     {
       number: "3",
       title: "Receive Your Funds",
-      description: "Once approved, your funds are deposited directly into your business bank account, often within 24 hours.",
+      description: "Once a lender approves you and you accept an offer, your funds are deposited directly into your business bank account. Funding speed is set by the lender, often within a few business days.",
       details: [
         "Fast approval process",
         "Direct deposit to your business account",
-        "Often funded within 24 hours",
-        "Start using your funds immediately"
+        "Funding speed set by the lender",
+        "Start using your funds once they arrive"
       ],
       icon: <Phone className="h-12 w-12 text-accent" />,
       color: "from-primary/10 to-primary/5"
@@ -73,7 +73,7 @@ const HowItWorks = () => {
     {
       icon: <Clock className="h-8 w-8 text-accent" />,
       title: "Save Time",
-      description: "Get approved and funded quickly with our streamlined process - often within 24 hours."
+      description: "See your options quickly with our streamlined process, and connect with lenders that often decide fast."
     },
     {
       icon: <Search className="h-8 w-8 text-primary" />,
@@ -83,7 +83,7 @@ const HowItWorks = () => {
     {
       icon: <Star className="h-8 w-8 text-secondary" />,
       title: "Competitive Rates",
-      description: "We work directly with top Canadian lenders to secure the best possible rates for your business."
+      description: "We work directly with top Canadian lenders to help you find competitive rates for your business."
     }
   ];
 
@@ -98,7 +98,7 @@ const HowItWorks = () => {
     },
     {
       question: "How quickly can I get funded?",
-      answer: "Once approved, funds are typically deposited within 24 hours. Our streamlined process ensures you get your funding as quickly as possible."
+      answer: "Once a lender approves you and you accept an offer, funds can arrive quickly - often within a few business days, depending on the lender. Our streamlined process helps you move as quickly as possible."
     },
     {
       question: "What if I don't qualify for financing?",
@@ -120,8 +120,8 @@ const HowItWorks = () => {
           "description": "Three steps to see your business loan options with True North.",
           "step": [
             { "@type": "HowToStep", "position": 1, "name": "Take the 60-second estimator", "text": "Answer a few questions about your revenue, time in business and how much you need." },
-            { "@type": "HowToStep", "position": 2, "name": "Review your matches", "text": "See the lenders and loan products your business pre-qualifies for." },
-            { "@type": "HowToStep", "position": 3, "name": "Complete one application", "text": "Submit a single application; approvals typically come in 24-48 hours." }
+            { "@type": "HowToStep", "position": 2, "name": "Review your matches", "text": "See the lenders and loan products that may fit your business." },
+            { "@type": "HowToStep", "position": 3, "name": "Complete one application", "text": "Submit a single application; lenders often decide in 24-48 hours." }
           ]
         }}
       />
@@ -154,7 +154,7 @@ const HowItWorks = () => {
                 Get Your Funding in Three Simple Steps
               </h2>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-serif">
-                From application to funding in as little as 24 hours
+                From application to seeing your options in minutes, with lenders that often decide fast
               </p>
             </div>
 
