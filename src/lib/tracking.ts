@@ -10,7 +10,6 @@
 // Event taxonomy (per the ads plan):
 //   qualified_lead  -> PRIMARY. Only for tiers A/B, once per lead.
 //   lead            -> review-tier lead.
-//   partner_lead    -> lead redirected to the partner ($10K–$19,999 CA).
 //   application_submitted -> full application submitted.
 //   statements_uploaded   -> bank statements uploaded.
 //
@@ -23,7 +22,6 @@ const GOOGLE_ADS_ID = "AW-16458367327";
 export type ConversionEvent =
   | "qualified_lead"
   | "lead"
-  | "partner_lead"
   | "application_submitted"
   | "statements_uploaded";
 
@@ -32,7 +30,6 @@ export type ConversionEvent =
 export const CONVERSION_LABELS: Partial<Record<ConversionEvent, string>> = {
   // qualified_lead: "AW-16458367327/________",
   // lead: "AW-16458367327/________",
-  // partner_lead: "AW-16458367327/________",
   // application_submitted: "AW-16458367327/________",  // legacy label in code was ads_conversion_SUBMIT_APPLICATION_1
   // statements_uploaded: "AW-16458367327/________",
 };
@@ -41,7 +38,6 @@ export const CONVERSION_LABELS: Partial<Record<ConversionEvent, string>> = {
 const META_EVENT: Record<ConversionEvent, string> = {
   qualified_lead: "Lead",
   lead: "Lead",
-  partner_lead: "Lead",
   application_submitted: "CompleteRegistration",
   statements_uploaded: "SubmitApplication",
 };

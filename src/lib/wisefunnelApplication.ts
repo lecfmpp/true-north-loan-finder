@@ -50,6 +50,8 @@ export function buildApplicationPayload(kind: "canadian" | "usa", d: Row, applic
     ownership_percentage: first(d, "ownership_percentage", "principal_ownership_percentage"),
     website: first(d, "website"),
     documents_uploaded: docs,
+    consent_accepted_at: first(d, "consent_accepted_at"),
+    consent_text: first(d, "consent_text"),
   };
   return Object.fromEntries(Object.entries(payload).filter(([, v]) => v !== undefined && v !== null));
 }

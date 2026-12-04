@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown, User, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-const Header = () => {
+const Header = ({ variant }: { variant?: "funnel" }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const {
@@ -12,6 +12,12 @@ const Header = () => {
     signOut
   } = useAuth();
   const isActive = (path: string) => location.pathname === path;
+  // Inside the funnel: logo only, no way out of the form.
+  if (variant === "funnel") {
+    return <header className="sticky top-0 z-50 flex h-14 items-center justify-center bg-primary">
+        <img alt="TrueNorth Business Loan" src="/lovable-uploads/327718f8-3972-44ab-9e0a-0ab928587c31.png" width={240} height={64} className="h-10 w-auto" />
+      </header>;
+  }
   return <header className="bg-primary border-b border-primary-foreground/20 sticky top-0 z-50 backdrop-blur-sm">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">

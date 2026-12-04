@@ -164,7 +164,7 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
   };
 
   const getPasswordStrengthColor = () => {
-    if (!formData.password) return "border-green-500 focus-visible:border-green-600";
+    if (!formData.password) return "";
     const errors = validatePassword(formData.password);
     if (errors.length === 0) return "border-green-500 focus-visible:border-green-600";
     if (errors.length <= 2) return "border-yellow-500 focus-visible:border-yellow-600";
@@ -172,94 +172,79 @@ export const EnhancedApplicationAuth = forwardRef<AuthRef, EnhancedApplicationAu
   };
 
   const getConfirmPasswordColor = () => {
-    if (!formData.confirmPassword) return "border-green-500 focus-visible:border-green-600";
+    if (!formData.confirmPassword) return "";
     if (formData.password === formData.confirmPassword) return "border-green-500 focus-visible:border-green-600";
     return "border-red-500 focus-visible:border-red-600";
   };
 
   return (
-    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
-      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5" autoComplete="on">
+      <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
         <div>
+          <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             type="email"
             value={formData.email}
-            onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-            placeholder="Enter your email"
-            className={`h-12 sm:h-16 text-base sm:text-lg border-2 ${errors.email ? "border-red-500" : "border-green-500 focus-visible:border-green-600"}`}
+            className={`mt-1.5 h-12 bg-muted text-base md:text-base ${errors.email ? "border-red-500" : ""}`}
             autoComplete="email"
-            inputMode="email"
             disabled
           />
-          {errors.email && (
-            <p className="text-sm text-red-500 mt-1">{errors.email}</p>
-          )}
+          {errors.email && <p className="mt-1 text-sm text-destructive">{errors.email}</p>}
         </div>
 
         <div>
-          <div className="relative">
+          <Label htmlFor="password">Password</Label>
+          <div className="relative mt-1.5">
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-              placeholder="Create a secure password"
-              className={`h-12 sm:h-16 text-base sm:text-lg border-2 pr-12 ${getPasswordStrengthColor()}`}
+              className={`h-12 pr-12 text-base md:text-base ${getPasswordStrengthColor()}`}
               autoComplete="new-password"
+              autoFocus
             />
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+              className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? (
-                <EyeOff className="h-5 w-5 text-muted-foreground" />
-              ) : (
-                <Eye className="h-5 w-5 text-muted-foreground" />
-              )}
+              {showPassword ? <EyeOff className="h-5 w-5 text-muted-foreground" /> : <Eye className="h-5 w-5 text-muted-foreground" />}
             </Button>
           </div>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 text-left">
-            8+ characters with uppercase, lowercase and a number
-          </p>
-          {errors.password && (
-            <p className="text-sm text-red-500 mt-1">{errors.password}</p>
-          )}
+          <p className="mt-1 text-[13px] leading-5 text-muted-foreground">8+ characters, with uppercase, lowercase and a number</p>
+          {errors.password && <p className="mt-1 text-sm text-destructive">{errors.password}</p>}
         </div>
 
         <div>
-          <div className="relative">
+          <Label htmlFor="confirmPassword">Confirm password</Label>
+          <div className="relative mt-1.5">
             <Input
               id="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
               value={formData.confirmPassword}
               onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-              placeholder="Confirm your password"
-              className={`h-12 sm:h-16 text-base sm:text-lg border-2 pr-12 ${getConfirmPasswordColor()}`}
+              className={`h-12 pr-12 text-base md:text-base ${getConfirmPasswordColor()}`}
               autoComplete="new-password"
             />
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+              className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
             >
-              {showConfirmPassword ? (
-                <EyeOff className="h-5 w-5 text-muted-foreground" />
-              ) : (
-                <Eye className="h-5 w-5 text-muted-foreground" />
-              )}
+              {showConfirmPassword ? <EyeOff className="h-5 w-5 text-muted-foreground" /> : <Eye className="h-5 w-5 text-muted-foreground" />}
             </Button>
           </div>
-          {errors.confirmPassword && (
-            <p className="text-sm text-red-500 mt-1">{errors.confirmPassword}</p>
-          )}
+          {errors.confirmPassword && <p className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>}
         </div>
+        {/* Lets Enter submit; the visible button lives in the results page. */}
+        <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">Create my account</button>
       </form>
-    </div>
   );
 });
