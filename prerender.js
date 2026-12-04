@@ -47,6 +47,18 @@ const STATIC_ROUTES = [
   '/terms',
 ]
 
+// Paid-ad landing pages: pre-rendered, but noindex and left out of the sitemap.
+// Must match the slugs in src/data/adLandings.ts.
+const AD_ROUTES = [
+  'mca',
+  'working-capital',
+  'retail-restaurant',
+  'business-capital',
+  'cash-flow',
+  '20k',
+  'growth',
+].map((slug) => `/funding/${slug}`)
+
 /**
  * Published blog slugs, read from Supabase at build time.
  *
@@ -299,7 +311,7 @@ async function main() {
 
   let failures = 0
   let missingHead = 0
-  for (const route of routes) {
+  for (const route of [...routes, ...AD_ROUTES]) {
     try {
       // Hand the route its data so Blog/BlogPost render real content rather
       // than the loading skeleton their useEffect would otherwise leave behind.
@@ -314,7 +326,12 @@ async function main() {
         missingHead++
         console.warn(`  ! ${route} rendered no <SEOHead> — falls back to generic metadata.`)
       }
-      const page = applyHead(template, head, route).replace('<!--app-html-->', appHtml)
+      let page = applyHead(template, head, route).replace('<!--app-html-->', appHtml)
+      if (AD_ROUTES.includes(route)) {
+        page = page
+          .replace(/<meta\s+name="robots"[^>]*>\s*/gi, '')
+          .replace('</head>', '    <meta name="robots" content="noindex, follow" />\n  </head>')
+      }
       const written = writeRoute(route, page)
       console.log(`  ✓ ${route} -> ${written}`)
     } catch (err) {
