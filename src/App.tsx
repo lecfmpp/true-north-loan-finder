@@ -7,7 +7,6 @@ import { Routes, Route, BrowserRouter, Navigate, useLocation } from "react-route
 // Defer heavy widgets to improve LCP/CLS
 import { lazy, Suspense } from "react";
 const LazySocialProofWidget = lazy(() => import("@/components/SocialProofWidget"));
-const MerchantGrowthRedirect = lazy(() => import("@/components/MerchantGrowthRedirect"));
 import ConsentBanner from "@/components/ConsentBanner";
 import WebMCPTools from "@/components/WebMCPTools";
 
@@ -210,11 +209,6 @@ export const AppRoutes = () => {
               <Route path="/broker-payment-success" element={
                 <Suspense fallback={<PageLoader />}>
                   <BrokerPaymentSuccess />
-                </Suspense>
-              } />
-              <Route path="/merchant-growth-redirect" element={
-                <Suspense fallback={<PageLoader />}>
-                  <MerchantGrowthRedirect />
                 </Suspense>
               } />
               {/* Removed confirm-partner route */}
