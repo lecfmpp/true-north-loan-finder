@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-import { Routes, Route, BrowserRouter, Navigate } from "react-router-dom";
+import { Routes, Route, BrowserRouter, Navigate, useLocation } from "react-router-dom";
 // Defer heavy widgets to improve LCP/CLS
 import { lazy, Suspense } from "react";
 const LazySocialProofWidget = lazy(() => import("@/components/SocialProofWidget"));
@@ -18,6 +18,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import Home from "./pages/Home";
 import Quiz from "./pages/Quiz";
 import Results from "./pages/Results";
+import AdLanding from "./pages/AdLanding";
 
 // Lazy load non-critical pages for better performance
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
@@ -64,6 +65,8 @@ const PageLoader = () => (
 // (BrowserRouter needs window.history and cannot render on the server).
 export const AppRoutes = () => {
   const [widgetsReady, setWidgetsReady] = React.useState(false);
+  // Ad landing pages stay free of the social-proof popup.
+  const isAdLanding = useLocation().pathname.startsWith("/funding/");
   React.useEffect(() => {
     const onLoad = () => setWidgetsReady(true);
     if (document.readyState === 'complete') setWidgetsReady(true);
@@ -76,12 +79,13 @@ export const AppRoutes = () => {
       <ScrollToTop />
       {/* Defer non-critical widgets until after load */}
       <Suspense fallback={null}>
-        {widgetsReady && <LazySocialProofWidget />}
+        {widgetsReady && !isAdLanding && <LazySocialProofWidget />}
       </Suspense>
       <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/loan-estimator" element={<Quiz />} />
               <Route path="/results/:responseId" element={<Results />} />
+              <Route path="/funding/:slug" element={<AdLanding />} />
               <Route path="/how-it-works" element={
                 <Suspense fallback={<PageLoader />}>
                   <HowItWorks />
