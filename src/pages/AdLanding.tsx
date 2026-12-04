@@ -9,15 +9,15 @@ const NOT_FIT = ["Under $20K a month", "Not yet operating", "Personal account or
 
 const STEPS = [
   { title: "Tell us about your business", text: "Revenue, time operating and what the money is for." },
-  { title: "Share your bank statements", text: "Lenders review real business activity." },
-  { title: "Review your offers", text: "See amount, total cost and payment terms before you decide." },
+  { title: "Share your bank statements", text: "Providers review 3 to 6 months of business activity." },
+  { title: "Review your offer", text: "See the advance amount, total repayment and remittance terms before you decide." },
 ];
 
 const FAQ = [
-  { q: "Do you lend the money?", a: "No. True North is a broker. We match your business with lenders who make the decision." },
-  { q: "What does it cost to apply?", a: "There is no cost to apply. Lender costs are set by the lender and shown before you sign." },
-  { q: "What will I need?", a: "Recent business bank statements, business details and ID for the owners." },
-  { q: "Is approval guaranteed?", a: "No. Financing is subject to lender review and approval." },
+  { q: "Do you lend the money?", a: "No. True North is a broker. We match your business with merchant cash advance providers who make the decision." },
+  { q: "What does it cost to apply?", a: "There is no cost to apply. Costs are set by the funding provider and shown before you sign." },
+  { q: "What will I need?", a: "3 to 6 months of business bank statements, business registration details and ID for the owners." },
+  { q: "Is approval guaranteed?", a: "No. Financing is subject to provider review and approval." },
 ];
 
 const AdLanding = () => {
@@ -123,8 +123,8 @@ const AdLanding = () => {
             /* LEGAL REVIEW: MCA cost wording and factor example need a lawyer before launch */
             <p className="mt-8 rounded-lg border border-border p-4 text-sm">
               A merchant cash advance is a purchase of future sales, not a bank loan, and usually costs more than one.
-              Cost is quoted as a factor rate. Example: $50,000 at a 1.30 factor means $65,000 repaid. Your lender
-              provides the exact terms before you sign.
+              Cost is quoted as a factor rate. Example: $50,000 at a 1.30 factor means $65,000 repaid. Your funding
+              provider gives you the exact terms before you sign.
             </p>
           )}
         </section>
@@ -153,7 +153,7 @@ const AdLanding = () => {
         <div className="mx-auto max-w-5xl space-y-3">
           <p>
             True North Business Loan is a business financing broker. We are not a lender. There is no cost to apply.
-            Financing is subject to lender approval; costs and terms are set by the lender and shown before you sign.
+            Financing is subject to provider approval; costs and terms are set by the funding provider and shown before you sign.
           </p>
           <p>Kitchener, Ontario, Canada · info@truenorthbusinessloan.ca</p>
           <p className="flex gap-4">

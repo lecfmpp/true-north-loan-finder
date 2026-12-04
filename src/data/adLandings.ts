@@ -22,7 +22,7 @@ export const AD_LANDINGS: AdLandingConfig[] = [
     title: "Merchant Cash Advance Canada | TrueNorth",
     eyebrow: "For Canadian businesses",
     headline: "Merchant cash advance in Canada",
-    sub: "Revenue-based funding that repays as sales come in. We match you with providers who review your sales.",
+    sub: "Revenue-based funding that repays as sales come in. We match your business with providers who review your sales.",
     usesTitle: "How a merchant cash advance works",
     uses: [
       { title: "Based on your sales", text: "Providers look at your business deposits and card sales." },
@@ -35,11 +35,11 @@ export const AD_LANDINGS: AdLandingConfig[] = [
   {
     // Google AG2_Fast_Working_Capital
     slug: "working-capital",
-    title: "Working Capital for Canadian Businesses | TrueNorth",
-    eyebrow: "Working capital for SMBs",
+    title: "Merchant Cash Advance for Working Capital | TrueNorth",
+    eyebrow: "Merchant cash advance",
     headline: "Fast business funding in Canada",
-    sub: "Working capital to bridge a cash-flow gap or cover payroll. One short application, matched with lenders.",
-    usesTitle: "What the capital is often used for",
+    sub: "A merchant cash advance for payroll, suppliers or a cash-flow gap, repaid from your sales.",
+    usesTitle: "What the advance is often used for",
     uses: [
       { title: "Payroll", text: "Keep payroll on schedule while receivables are still open." },
       { title: "Suppliers", text: "Pay suppliers on time and protect your terms." },
@@ -51,10 +51,10 @@ export const AD_LANDINGS: AdLandingConfig[] = [
   {
     // Google AG3_Retail_Hospitality_Inv
     slug: "retail-restaurant",
-    title: "Retail & Restaurant Funding in Canada | TrueNorth",
-    eyebrow: "Built for Canadian merchants",
+    title: "Merchant Cash Advance for Retail & Restaurants | TrueNorth",
+    eyebrow: "Merchant cash advance",
     headline: "Retail and restaurant funding",
-    sub: "Stock up before peak sales, fix equipment or carry a slow stretch. Built for Canadian merchants.",
+    sub: "Stock up, fix equipment or carry a slow stretch with an advance repaid from your sales.",
     usesTitle: "Built around how merchants spend",
     uses: [
       { title: "Inventory", text: "Order ahead of peak sales." },
@@ -67,11 +67,11 @@ export const AD_LANDINGS: AdLandingConfig[] = [
   {
     // Google AG4_NonBank_FairCredit_SMB
     slug: "business-capital",
-    title: "Non-Bank Business Funding in Canada | TrueNorth",
-    eyebrow: "Beyond traditional bank rules",
+    title: "Non-Bank Merchant Cash Advance in Canada | TrueNorth",
+    eyebrow: "Merchant cash advance",
     headline: "Non-bank business funding in Canada",
-    sub: "Alternative lenders look at your revenue, not only a bank checklist. We match you with them.",
-    usesTitle: "What alternative lenders look at",
+    sub: "Providers look at your sales and deposits, not only a bank checklist. We match you with them.",
+    usesTitle: "What providers look at",
     uses: [
       { title: "Monthly deposits", text: "Consistent revenue through a business bank account." },
       { title: "Time operating", text: "At least six months in business." },
@@ -84,9 +84,9 @@ export const AD_LANDINGS: AdLandingConfig[] = [
     // Meta ad A
     slug: "cash-flow",
     title: "Cover the Cash-Flow Gap | TrueNorth",
-    eyebrow: "Working capital for Canadian SMBs",
+    eyebrow: "Merchant cash advance",
     headline: "Payroll is due Friday",
-    sub: "The client pays in 30 days. See working capital options and get matched with lenders.",
+    sub: "The client pays in 30 days. See merchant cash advance options based on your sales.",
     usesTitle: "When timing is the problem",
     uses: [
       { title: "Payroll week", text: "Pay your team on time while invoices are still open." },
@@ -99,11 +99,11 @@ export const AD_LANDINGS: AdLandingConfig[] = [
   {
     // Meta ad B
     slug: "20k",
-    title: "Funding for $20K+ Monthly Revenue Businesses | TrueNorth",
-    eyebrow: "For Canadian businesses",
+    title: "Merchant Cash Advance for $20K+ Businesses | TrueNorth",
+    eyebrow: "Merchant cash advance",
     headline: "Doing $20K+ a month?",
-    sub: "Explore working capital and merchant cash advance options. One short application, matched with lenders.",
-    usesTitle: "What the capital is often used for",
+    sub: "Explore a merchant cash advance based on your sales. One short application.",
+    usesTitle: "What the advance is often used for",
     uses: [
       { title: "Growth", text: "Add capacity, a location or a team." },
       { title: "Inventory", text: "Buy ahead of demand." },
@@ -115,10 +115,10 @@ export const AD_LANDINGS: AdLandingConfig[] = [
   {
     // Meta ad C
     slug: "growth",
-    title: "Funding for Inventory and Growth | TrueNorth",
-    eyebrow: "Inventory, equipment and growth",
+    title: "Merchant Cash Advance for Inventory and Growth | TrueNorth",
+    eyebrow: "Merchant cash advance",
     headline: "Stock up before the rush",
-    sub: "See funding options for inventory, equipment and growth, matched to your business.",
+    sub: "Fund inventory, equipment or growth with an advance repaid from your sales.",
     usesTitle: "Get ready for the busy season",
     uses: [
       { title: "Inventory", text: "Have product on the shelf when customers arrive." },
