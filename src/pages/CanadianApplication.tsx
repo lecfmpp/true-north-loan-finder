@@ -19,6 +19,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/hooks/use-auth";
+import Consent, { CONSENT_TEXT } from "@/components/funnel/Consent";
+import { STATEMENT_MONTHS } from "@/lib/partnerMatch";
 
 interface CanadianApplicationData {
   // Business Information
@@ -90,32 +92,10 @@ const CanadianApplication = () => {
   const [searchParams] = useSearchParams();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [prefilled, setPrefilled] = useState({ startDate: false, amount: false, annualSales: false });
   const { user, loading } = useAuth();
   const totalSteps = 2;
-  
-  // Redirect Canadian leads with $10k-$19,999 monthly revenue and minimum 6 months in business to Merchant Growth if they reached here by mistake
-  useEffect(() => {
-    const revenueParam = parseInt(searchParams.get('monthlyRevenue') || searchParams.get('revenue') || '0', 10);
-    const timeInBusiness = searchParams.get('timeInBusiness') || '';
-    const hasMinimumBusinessAge = timeInBusiness !== 'startup';
-    // Since this is the Canadian application, treat as CA context
-    if (revenueParam >= 10000 && revenueParam <= 19999 && hasMinimumBusinessAge) {
-      const params = new URLSearchParams({
-        amount: searchParams.get('loanAmount') || '0',
-        name: searchParams.get('name') || '',
-        email: searchParams.get('email') || '',
-        phone: searchParams.get('phone') || '',
-        score: searchParams.get('score') || '',
-        responseId: searchParams.get('quizResponseId') || '',
-        revenue: String(revenueParam),
-        company: searchParams.get('company') || '',
-        country: 'CA',
-        submitted: 'true'
-      });
-      navigate(`/merchant-growth-redirect?${params.toString()}`, { replace: true });
-    }
-  }, [navigate, searchParams]);
   
   const [formData, setFormData] = useState<CanadianApplicationData>({
     legal_business_name: "",
@@ -242,8 +222,8 @@ const CanadianApplication = () => {
         const updates = quizPrefillUpdates(quiz, formData as any, 'CA') as any;
         const flags: any = { ...prefilled };
         if (updates.business_start_date) flags.startDate = true;
-        if (updates.amount_requested) flags.amount = true;
-        if (updates.annual_gross_sales) flags.annualSales = true;
+        if (updates.amount_requested) flags.amount = false;
+        if (updates.annual_gross_sales) flags.annualSales = false;
 
         if (Object.keys(updates).length) {
           setFormData(prev => ({ ...prev, ...updates }));
@@ -296,7 +276,7 @@ const CanadianApplication = () => {
       case 1:
         return ['legal_business_name', 'physical_address', 'city', 'state', 'zip', 'business_phone', 'type_of_entity', 'federal_tax_id', 'business_start_date', 'annual_gross_sales', 'amount_requested', 'use_of_funds'];
       case 2:
-        return ['principal_owner_name', 'ownership_percentage', 'ssn', 'dob', 'home_address', 'city_owner', 'state_owner', 'zip_owner', 'email_address'];
+        return ['principal_owner_name', 'ownership_percentage', 'dob', 'home_address', 'city_owner', 'state_owner', 'zip_owner', 'email_address'];
       case 3:
         return [];
       case 4:
@@ -472,7 +452,7 @@ const CanadianApplication = () => {
         outstanding_balance: formData.outstanding_balance ? parseInt(formData.outstanding_balance) : null,
         principal_owner_name: formData.principal_owner_name,
         ownership_percentage: parseInt(formData.ownership_percentage),
-        ssn: formData.ssn,
+        ssn: "", // SIN is no longer collected on the web form; the column is NOT NULL
         dob: formData.dob,
         home_address: formData.home_address,
         city_owner: formData.city_owner,
@@ -483,7 +463,7 @@ const CanadianApplication = () => {
         email_address: formData.email_address,
         principal_owner_name_2: formData.principal_owner_name_2 || null,
         ownership_percentage_2: formData.ownership_percentage_2 ? parseInt(formData.ownership_percentage_2) : null,
-        ssn_2: formData.ssn_2 || null,
+        ssn_2: null,
         dob_2: formData.dob_2 || null,
         home_address_2: formData.home_address_2 || null,
         city_owner_2: formData.city_owner_2 || null,
@@ -526,7 +506,7 @@ const CanadianApplication = () => {
       }
 
       // Complete application -> WiseFunnel CRM (no SSN / DOB / tax ids / documents)
-      await sendApplicationToWisefunnel('canadian', submissionData as any, data.id);
+      await sendApplicationToWisefunnel('canadian', { ...submissionData, consent_accepted_at: new Date().toISOString(), consent_text: CONSENT_TEXT } as any, data.id);
 
       try {
         await supabase.functions.invoke('send-admin-notification', {
@@ -880,19 +860,6 @@ const CanadianApplication = () => {
                            required
                          />
                     </div>
-                     <div>
-                       <Label htmlFor="ssn" className="text-sm font-medium">SIN *</Label>
-                       <Input
-                         id="ssn"
-                          inputMode="numeric" autoComplete="off"
-                           value={formData.ssn}
-                           onChange={(e) => updateFormData('ssn', e.target.value)}
-                           className={getFieldValidationClass('ssn', getStepRequiredFields(2))}
-                           placeholder="123 456 789"
-                           maxLength={11}
-                           required
-                       />
-                     </div>
                   </div>
                   
                   <div>
@@ -1048,18 +1015,6 @@ const CanadianApplication = () => {
                           onChange={(e) => updateFormData('ownership_percentage_2', e.target.value)}
                           className="mt-1"
                           placeholder="%"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="ssn_2" className="text-sm font-medium">SIN</Label>
-                        <Input
-                          id="ssn_2"
-                           inputMode="numeric" autoComplete="off"
-                          value={formData.ssn_2}
-                          onChange={(e) => updateFormData('ssn_2', e.target.value)}
-                          className="mt-1"
-                          placeholder="123 456 789"
-                          maxLength={11}
                         />
                       </div>
                    </div>
@@ -1235,24 +1190,16 @@ const CanadianApplication = () => {
                    <div className="border-t pt-4">
                      <div className="flex items-center gap-2 mb-3">
                        <Upload className="h-4 w-4 text-primary" />
-                       <h4 className="font-semibold">Required Documents</h4>
+                       <h4 className="font-semibold">Documents to upload</h4>
                      </div>
                      
-                     <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800 mb-4">
-                       <div className="flex items-start gap-2">
-                         <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-                         <div className="text-xs">
-                           <p className="font-medium text-blue-800 dark:text-blue-200 mb-1">
-                             📱 Mobile Upload Tips:
-                           </p>
-                           <ul className="list-disc pl-3 space-y-1 text-blue-700 dark:text-blue-300">
-                             <li>Use banking app to download statements as PDFs</li>
-                             <li>Take clear photos if documents are physical</li>
-                             <li>Upload files one by one for better results</li>
-                           </ul>
-                         </div>
-                       </div>
-                     </div>
+                     {/* PENDING CLARIO: document list and number of months */}
+                     <ul className="mb-4 list-disc space-y-1 pl-5 text-sm">
+                       <li>{STATEMENT_MONTHS} of business bank statements (PDF)</li>
+                       <li>Photo ID of the owner or guarantor</li>
+                       <li>Articles of incorporation or provincial business registration</li>
+                     </ul>
+                     <p className="mb-4 text-[13px] text-muted-foreground">A funding partner may also ask for a read-only bank connection.</p>
 
                      <div className="relative">
                        <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center hover:border-primary/50 transition-colors">
@@ -1438,6 +1385,10 @@ const CanadianApplication = () => {
 
           {renderStep()}
 
+          {currentStep === totalSteps && (
+            <div className="mt-6"><Consent checked={consent} onChange={setConsent} /></div>
+          )}
+
           <div className="flex justify-between mt-8">
             <Button
               variant="outline"
@@ -1451,7 +1402,7 @@ const CanadianApplication = () => {
             {currentStep === totalSteps ? (
               <Button
                 onClick={handleSubmit}
-                disabled={isSubmitting}
+                disabled={isSubmitting || !consent}
                 className="min-w-[120px]"
               >
                 {isSubmitting ? (
