@@ -33,7 +33,7 @@ export type ConversionEvent =
 export const CONVERSION_LABELS: Partial<Record<ConversionEvent, string>> = {
   qualified_lead: "AW-17355985332/ZUpCCIL86MUcELSj_dNA",
   lead: "AW-17355985332/ZUpCCIL86MUcELSj_dNA",
-  // application_submitted: "AW-17355985332/________",
+  application_submitted: "AW-17355985332/wBV0CKLs_scdELSj_dNA",
   // statements_uploaded: "AW-17355985332/________",
 };
 
