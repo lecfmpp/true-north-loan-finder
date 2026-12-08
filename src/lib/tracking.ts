@@ -1,7 +1,7 @@
 // Central ad / conversion tracking for True North.
 //
 // Google Ads conversions live on account AW-17355985332 (configured in index.html
-// alongside GA4). The legacy AW-16458367327 tag is still loaded there too.
+// alongside GA4).
 //
 // IMPORTANT (Fase 1): the Google Ads *conversion actions* must be created in the
 // Google Ads account, and each one's send_to label pasted into CONVERSION_LABELS
@@ -18,7 +18,7 @@
 // credit band, number of open advances, bankruptcy). Until that form ships, the
 // tier passed in here is a PROVISIONAL score-based approximation — see Results.tsx.
 
-const GOOGLE_ADS_ID = "AW-16458367327";
+const GOOGLE_ADS_ID = "AW-17355985332";
 
 export type ConversionEvent =
   | "qualified_lead"
