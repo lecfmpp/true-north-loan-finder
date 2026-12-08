@@ -30,7 +30,8 @@ import { useToast } from "@/hooks/use-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { sendPhoneOtp, verifyPhoneOtp } from "@/lib/wisefunnelOtp";
-import { saveMatchProfile } from "@/lib/partnerMatch";
+import { saveMatchProfile, meetsPartnerProfile } from "@/lib/partnerMatch";
+import { fireConversion } from "@/lib/tracking";
 
 interface QuizData {
   loanAmount: string;
@@ -599,7 +600,7 @@ const Quiz = () => {
       console.log('Email sequence disabled by default for quiz submissions');
 
       // Answers the results page needs to decide whether to present the partner.
-      saveMatchProfile({
+      const matchProfile = {
         responseId: String(savedResponseId),
         country: data.country,
         monthlyRevenue: Number(data.monthlyRevenue),
@@ -609,6 +610,17 @@ const Quiz = () => {
         useOfFunds: data.useOfFunds,
         openPositions: data.openPositions,
         province: data.stateProvince,
+      };
+      saveMatchProfile(matchProfile);
+
+      // Fire the lead conversion the moment the form is submitted. The lead is
+      // already saved + forwarded above, so this counts the conversion even if
+      // the visitor drops at the phone-verification (OTP) step. "qualified_lead"
+      // is exactly the partner profile, so ad platforms optimise for the right
+      // lead. Deduped per responseId (Results.tsx no longer fires this).
+      // Google Ads records nothing until the labels are set in src/lib/tracking.ts.
+      fireConversion(meetsPartnerProfile(matchProfile) ? "qualified_lead" : "lead", {
+        dedupeKey: String(savedResponseId),
       });
 
       // Every lead goes to the results page (and was already sent to the CRM above).
