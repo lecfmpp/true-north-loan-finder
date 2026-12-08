@@ -1,5 +1,5 @@
 import { formatPhoneCA } from "@/lib/fieldFormat";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
@@ -247,6 +247,82 @@ const Quiz = () => {
   const progress = (currentStep / totalSteps) * 100;
 
   useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
+
+  // --- Partial-progress autosave (abandoned-quiz capture) --------------------
+  // Persists whatever has been entered so far to public.quiz_response_drafts via
+  // the upsert_quiz_draft RPC, keyed by a per-session draft id. Fire-and-forget:
+  // it never blocks the UI and swallows all errors. This is for drop-off analysis
+  // only — a SEPARATE table from quiz_responses. It does NOT create a lead and does
+  // NOT trigger any CRM forwarding. Contact fields are only entered on the final
+  // step, so earlier drafts normally have no email/phone (analytics, not leads).
+  const draftIdRef = useRef<string>("");
+  if (!draftIdRef.current) {
+    let id = "";
+    try { id = sessionStorage.getItem("quiz_draft_id") || ""; } catch { /* no storage */ }
+    if (!id) {
+      id = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+          });
+      try { sessionStorage.setItem("quiz_draft_id", id); } catch { /* no storage */ }
+    }
+    draftIdRef.current = id;
+  }
+
+  const saveDraft = (step: number) => {
+    try {
+      const d = quizData;
+      let timeInBusiness: string | null = null;
+      if (d.foundingMonth && d.foundingYear) {
+        const now = new Date();
+        const founded = new Date(parseInt(d.foundingYear), parseInt(d.foundingMonth) - 1);
+        const months =
+          (now.getFullYear() - founded.getFullYear()) * 12 + (now.getMonth() - founded.getMonth());
+        timeInBusiness =
+          months >= 60 ? "5+" : months >= 24 ? "2-5" : months >= 12 ? "1-2" : months >= 6 ? "6-12" : "startup";
+      }
+      const p = {
+        current_step: step,
+        loan_amount: d.loanAmount ? Number(d.loanAmount) : null,
+        loan_amount_range: amountBands.find((b) => b.id === d.loanAmount)?.label || null,
+        use_of_funds: d.useOfFunds || null,
+        time_in_business: timeInBusiness,
+        monthly_revenue: d.monthlyRevenue ? Number(d.monthlyRevenue) : null,
+        monthly_sales_range: salesBands.find((b) => b.id === d.monthlyRevenue)?.label || null,
+        credit_score: d.creditScore || null,
+        name: d.name || null,
+        email: d.email || null,
+        phone: (d.phone || "").replace(/[^\d]/g, "") || null,
+        company_name: d.companyName || null,
+        country: d.country || null,
+        city_province: d.stateProvince || null,
+        bank_account_type: d.bankAccountType || null,
+        homeowner_status: d.homeownerStatus || null,
+        open_positions: d.openPositions || null,
+        industry: d.industry || null,
+        score: calculateScore(),
+        attribution_channel:
+          (typeof localStorage !== "undefined" && localStorage.getItem("lead_attribution")) ||
+          d.leadSource ||
+          "direct",
+        attribution_url: typeof window !== "undefined" ? window.location.href : null,
+      };
+      (supabase as any)
+        .rpc("upsert_quiz_draft", { p_draft_id: draftIdRef.current, p })
+        .then(undefined, () => { /* ignore — autosave must never surface errors */ });
+    } catch {
+      /* never let autosave interfere with the quiz */
+    }
+  };
+
+  // Autosave once the visitor has answered at least the first question (step >= 2),
+  // capturing the snapshot each time they reach a new step (incl. back/forward).
+  useEffect(() => {
+    if (currentStep >= 2) saveDraft(currentStep);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep]);
 
   const useOfFundsOptions = [
     { id: "equipment", label: "Equipment & machinery" },
