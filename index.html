@@ -139,8 +139,9 @@
           // Expose gtag globally so conversion tracking (src/lib/tracking.ts) can call it.
           window.gtag = function(){ window.dataLayer.push(arguments); };
           window.gtag('js', new Date());
-          window.gtag('config', 'G-3TZTL45442');        // GA4
-          window.gtag('config', 'AW-16458367327');      // Google Ads (conversions via send_to label)
+          window.gtag('config', 'G-3TZTL45442');         // GA4
+          window.gtag('config', 'AW-17355985332');       // Google Ads — account that owns the "Submit lead form" conversion
+          window.gtag('config', 'AW-16458367327');       // Legacy Google Ads id (kept until confirmed unused)
         };
       });
       
