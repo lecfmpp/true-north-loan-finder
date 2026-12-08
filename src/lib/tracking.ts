@@ -45,6 +45,41 @@ const META_EVENT: Record<ConversionEvent, string> = {
   statements_uploaded: "SubmitApplication",
 };
 
+// Visiflow.me (rastro) milestone names for each conversion. Visiflow is the
+// visit-recording / funnel tool installed in index.html; these let us track
+// contacts (lead + application milestones) and tie them to the recorded session.
+const RASTRO_EVENT: Record<ConversionEvent, string> = {
+  qualified_lead: "lead_qualificado",
+  lead: "lead",
+  application_submitted: "aplicacao_enviada",
+  statements_uploaded: "extratos_enviados",
+};
+
+// Thin wrapper around the global rastro() queue (defined in index.html). Calls
+// made before the async script loads are queued by the stub, so this is safe to
+// call at any time. Never throws.
+function rastro(...args: [string, ...unknown[]]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const r = (window as any).rastro as ((...a: unknown[]) => void) | undefined;
+    r?.(...args);
+  } catch {
+    /* analytics must never break the app */
+  }
+}
+
+/** Link the current anonymous Visiflow session to a known contact. */
+export function identifyContact(id: string, props?: Record<string, unknown>): void {
+  if (!id) return;
+  rastro("identify", id, props ?? {});
+}
+
+/** Record a custom Visiflow milestone/conversion by name. */
+export function trackEvent(name: string, props?: Record<string, unknown>): void {
+  if (!name) return;
+  rastro("track", name, props);
+}
+
 function firedKey(event: ConversionEvent, dedupeKey: string) {
   return `tn_conv:${event}:${dedupeKey}`;
 }
@@ -71,7 +106,14 @@ function markFired(key: string) {
  */
 export function fireConversion(
   event: ConversionEvent,
-  opts: { dedupeKey?: string; value?: number; currency?: string } = {},
+  opts: {
+    dedupeKey?: string;
+    value?: number;
+    currency?: string;
+    // When provided, the contact is identified in Visiflow (rastro) so the
+    // recorded session is tied to this lead/applicant.
+    contact?: { id?: string; email?: string; props?: Record<string, unknown> };
+  } = {},
 ): void {
   if (typeof window === "undefined") return;
   const w = window as any;
@@ -96,6 +138,17 @@ export function fireConversion(
   if (w.fbq) {
     w.fbq("track", META_EVENT[event], { content_name: event, ...valueParams });
   }
+
+  // Visiflow.me (rastro): identify the contact, then record the milestone so it
+  // shows up in the funnel and on the session recording.
+  const contactId = opts.contact?.id || opts.contact?.email;
+  if (contactId) {
+    identifyContact(String(contactId), {
+      ...(opts.contact?.email ? { email: opts.contact.email } : {}),
+      ...(opts.contact?.props ?? {}),
+    });
+  }
+  trackEvent(RASTRO_EVENT[event], { event, ...valueParams });
 
   if (key) markFired(key);
 }

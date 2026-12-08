@@ -605,7 +605,15 @@ const Application = () => {
       // Track the full-application conversion (GA4 + Meta now; Google Ads once an
       // "application_submitted" action is created on AW-17355985332 and its send_to
       // is added to CONVERSION_LABELS in src/lib/tracking.ts).
-      fireConversion("application_submitted", { dedupeKey: data?.id });
+      fireConversion("application_submitted", {
+        dedupeKey: data?.id,
+        // Identify the contact in Visiflow and tie the application to the recording.
+        contact: {
+          id: data?.id,
+          email: formData.email_address,
+          props: { source: "application_usa" },
+        },
+      });
 
       toast.success("Application submitted successfully!");
       if (data?.application_reference_number) {

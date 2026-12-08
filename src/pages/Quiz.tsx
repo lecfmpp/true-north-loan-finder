@@ -697,6 +697,17 @@ const Quiz = () => {
       // Google Ads records nothing until the labels are set in src/lib/tracking.ts.
       fireConversion(meetsPartnerProfile(matchProfile) ? "qualified_lead" : "lead", {
         dedupeKey: String(savedResponseId),
+        // Identify the contact in Visiflow and tie this lead to the recording.
+        contact: {
+          id: String(savedResponseId),
+          email: sanitizedEmail,
+          props: {
+            source: "quiz",
+            country: data.country,
+            score,
+            qualified: meetsPartnerProfile(matchProfile),
+          },
+        },
       });
 
       // Every lead goes to the results page (and was already sent to the CRM above).
