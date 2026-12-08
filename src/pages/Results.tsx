@@ -8,7 +8,6 @@ import { EnhancedApplicationAuth } from "@/components/EnhancedApplicationAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { fireConversion } from "@/lib/tracking";
 import { meetsPartnerProfile, readMatchProfile } from "@/lib/partnerMatch";
 import PartnerMatching from "@/components/results/PartnerMatching";
 import PartnerReveal, { PartnerLogo, PARTNER_DETAILS } from "@/components/results/PartnerReveal";
@@ -102,15 +101,8 @@ const Results = () => {
     : tabProfile;
   const showPartner = meetsPartnerProfile(matchProfile);
 
-  // Fire the lead conversion once per lead, after data has loaded. "qualified_lead"
-  // is exactly the partner profile, so ad platforms optimise for the right lead.
-  // Google Ads records nothing until the labels are set in src/lib/tracking.ts.
-  useEffect(() => {
-    if (loading) return;
-    const dedupeKey = quizResponseId || quizData?.email || email || undefined;
-    const event = showPartner ? "qualified_lead" : "lead";
-    fireConversion(event, { dedupeKey });
-  }, [loading, quizResponseId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The lead conversion now fires at form submit (Quiz.tsx), so it counts even
+  // when a visitor drops at the phone-verification step before reaching here.
 
   // Use quiz data from database if available, otherwise use URL params
   const finalName = quizData?.name || name;

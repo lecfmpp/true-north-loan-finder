@@ -1,6 +1,7 @@
 // Central ad / conversion tracking for True North.
 //
-// Google Ads base tag: AW-16458367327 (loaded in index.html alongside GA4).
+// Google Ads conversions live on account AW-17355985332 (configured in index.html
+// alongside GA4).
 //
 // IMPORTANT (Fase 1): the Google Ads *conversion actions* must be created in the
 // Google Ads account, and each one's send_to label pasted into CONVERSION_LABELS
@@ -17,7 +18,7 @@
 // credit band, number of open advances, bankruptcy). Until that form ships, the
 // tier passed in here is a PROVISIONAL score-based approximation — see Results.tsx.
 
-const GOOGLE_ADS_ID = "AW-16458367327";
+const GOOGLE_ADS_ID = "AW-17355985332";
 
 export type ConversionEvent =
   | "qualified_lead"
@@ -25,13 +26,15 @@ export type ConversionEvent =
   | "application_submitted"
   | "statements_uploaded";
 
-// TODO(leandro): paste the "AW-16458367327/XXXXXXXX" label for each conversion
-// action created in Google Ads. Leave undefined to skip the Ads hit for that event.
+// Google Ads conversion send_to values: "AW-<conversion id>/<label>".
+// The "Submit lead form" conversion lives on account AW-17355985332. Both lead
+// tiers map to it (the quiz fires exactly one of them per lead). Create the
+// other actions in Google Ads and paste their send_to here to enable them.
 export const CONVERSION_LABELS: Partial<Record<ConversionEvent, string>> = {
-  // qualified_lead: "AW-16458367327/________",
-  // lead: "AW-16458367327/________",
-  // application_submitted: "AW-16458367327/________",  // legacy label in code was ads_conversion_SUBMIT_APPLICATION_1
-  // statements_uploaded: "AW-16458367327/________",
+  qualified_lead: "AW-17355985332/ZUpCCIL86MUcELSj_dNA",
+  lead: "AW-17355985332/ZUpCCIL86MUcELSj_dNA",
+  // application_submitted: "AW-17355985332/________",
+  // statements_uploaded: "AW-17355985332/________",
 };
 
 // Standard Meta Pixel event names for each conversion (both pixels receive it).
