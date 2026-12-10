@@ -21,6 +21,7 @@ import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/hooks/use-auth";
 import Consent, { CONSENT_TEXT } from "@/components/funnel/Consent";
 import { STATEMENT_MONTHS } from "@/lib/partnerMatch";
+import { fireConversion } from "@/lib/tracking";
 
 interface CanadianApplicationData {
   // Business Information
@@ -518,6 +519,19 @@ const CanadianApplication = () => {
       } catch (notificationError) {
         console.error('Error sending admin notification:', notificationError);
       }
+
+      // Track the full-application conversion: Google Ads "Submit application"
+      // (AW-17355985332/wBV0CKLs_scdELSj_dNA), GA4, Meta and Visiflow. This is the
+      // live application form (/application-usa redirects here), so without this
+      // call no submitted application ever reached Google Ads. Deduped per id.
+      fireConversion("application_submitted", {
+        dedupeKey: data?.id,
+        contact: {
+          id: data?.id,
+          email: formData.email_address,
+          props: { source: "application_canadian" },
+        },
+      });
 
       toast.success("Application submitted successfully!");
       if (data?.application_reference_number) {
