@@ -1,5 +1,5 @@
 import { formatPhoneCA, formatPostalCA, formatSIN, formatBN, formatPercent, formatDollars } from '@/lib/fieldFormat';
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -97,6 +97,7 @@ const CanadianApplication = () => {
   const [prefilled, setPrefilled] = useState({ startDate: false, amount: false, annualSales: false });
   const { user, loading } = useAuth();
   const totalSteps = 2;
+  const formSessionId = useRef(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   
   const [formData, setFormData] = useState<CanadianApplicationData>({
     legal_business_name: "",
@@ -322,6 +323,13 @@ const CanadianApplication = () => {
     setShowValidationErrors(false);
     
     if (currentStep < totalSteps) {
+      // Phase 1 (business info) completed -> Meta SubmitApplication + GA4 + Visiflow.
+      if (currentStep === 1) {
+        fireConversion("application_step1_completed", {
+          dedupeKey: formSessionId.current,
+          contact: { props: { source: "application_canadian" } },
+        });
+      }
       setCurrentStep(currentStep + 1);
       window.scrollTo(0, 0);
     }
