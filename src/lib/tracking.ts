@@ -11,7 +11,8 @@
 // Event taxonomy (per the ads plan):
 //   qualified_lead  -> PRIMARY. Only for tiers A/B, once per lead.
 //   lead            -> review-tier lead.
-//   application_submitted -> full application submitted.
+//   application_step1_completed -> application form phase 1 (business info) done.
+//   application_submitted -> full application submitted (phase 2, final step).
 //   statements_uploaded   -> bank statements uploaded.
 //
 // NOTE: full A/B vs review tiering depends on the Fase 2 form fields (Under-450
@@ -23,6 +24,7 @@ const GOOGLE_ADS_ID = "AW-17355985332";
 export type ConversionEvent =
   | "qualified_lead"
   | "lead"
+  | "application_step1_completed"
   | "application_submitted"
   | "statements_uploaded";
 
@@ -41,6 +43,7 @@ export const CONVERSION_LABELS: Partial<Record<ConversionEvent, string>> = {
 const META_EVENT: Record<ConversionEvent, string> = {
   qualified_lead: "Lead",
   lead: "Lead",
+  application_step1_completed: "SubmitApplication",
   application_submitted: "CompleteRegistration",
   statements_uploaded: "SubmitApplication",
 };
@@ -51,6 +54,7 @@ const META_EVENT: Record<ConversionEvent, string> = {
 const RASTRO_EVENT: Record<ConversionEvent, string> = {
   qualified_lead: "lead_qualificado",
   lead: "lead",
+  application_step1_completed: "aplicacao_fase1",
   application_submitted: "aplicacao_enviada",
   statements_uploaded: "extratos_enviados",
 };
