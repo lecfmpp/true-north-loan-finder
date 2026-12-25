@@ -1,0 +1,7 @@
+{
+  "slug": "maximum-interest-rate-business-loan-canada",
+  "field": "content",
+  "find": "</p></div><h2>What is the maximum interest rate allowed in Canada?</h2>",
+  "replace": "</p></div><h2>Business loan interest rates in Canada: what is normal vs. what is legal</h2><p>The legal maximum is a ceiling, not a typical rate. Most offers sit well below it. Compare offers by APR, not by the headline rate. Here is <a href=\"/blog/compare-business-loan-interest-rates-canada\">how to compare business loan offers</a>.</p><h2>What is the maximum interest rate allowed in Canada?</h2>",
+  "reason": "tn-teto-juros: new H2 block after Short answer (PR #172). No typical-rate range on purpose."
+}

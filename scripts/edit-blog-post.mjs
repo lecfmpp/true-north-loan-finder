@@ -21,7 +21,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-const ALLOWED_FIELDS = ['content', 'excerpt', 'meta_description'];
+const ALLOWED_FIELDS = ['content', 'excerpt', 'meta_description', 'meta_title'];
 const COVER_FIELD = 'featured_image_url';
 const COVER_URL = /^https:\/\/truenorthbusinessloan\.ca\/blog-images\/[a-z0-9-]+\.(png|jpg)$/;
 const URL_OK = 'https://kgwcogltpsmapxnjzjhm.supabase.co';
