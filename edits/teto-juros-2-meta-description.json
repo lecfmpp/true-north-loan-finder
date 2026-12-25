@@ -1,0 +1,7 @@
+{
+  "slug": "maximum-interest-rate-business-loan-canada",
+  "field": "meta_description",
+  "find": "Canada's criminal rate is 35% APR, but business loans of $10K-$500K can go to 48%. See which limit applies and how to check an offer's APR.",
+  "replace": "Canada's criminal rate is 35% APR. Non-individual borrowers taking $10K-$500K for business can be charged up to 48%. See which limit applies to you.",
+  "reason": "tn-teto-juros: approved meta description (PR #172), answer first."
+}
