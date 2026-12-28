@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -53,12 +54,14 @@ const EquipmentFinancing = () => {
     {
       icon: <Truck className="h-8 w-8 text-primary" />,
       title: "Vehicles & Transportation",
-      examples: ["Delivery trucks", "Company cars", "Commercial vehicles", "Fleet vehicles"]
+      examples: ["Delivery trucks", "Company cars", "Commercial vehicles", "Fleet vehicles"],
+      link: { text: "Transportation financing", to: "/transportation" }
     },
     {
       icon: <Settings className="h-8 w-8 text-primary" />,
       title: "Machinery & Manufacturing",
-      examples: ["Production equipment", "CNC machines", "Industrial tools", "Processing equipment"]
+      examples: ["Production equipment", "CNC machines", "Industrial tools", "Processing equipment"],
+      link: { text: "Manufacturing financing", to: "/manufacturing" }
     },
     {
       icon: <Calculator className="h-8 w-8 text-primary" />,
@@ -119,15 +122,47 @@ const EquipmentFinancing = () => {
     {
       question: "Can I get financing for used equipment?",
       answer: "Yes, most lenders in our network offer financing for both new and used equipment. Financing used equipment can be a great way to lower your monthly payments and conserve cash flow."
+    },
+    {
+      question: "What is a business equipment loan?",
+      answer: "A business equipment loan lets you buy machinery, vehicles or technology for your business. The equipment itself is the collateral, so you own it once the loan is repaid. Check your options with our Business Loan Estimator.",
+      link: { text: "Business Loan Estimator", to: "/loan-estimator" }
+    },
+    {
+      question: "Can I get an equipment loan with less-than-perfect credit?",
+      answer: "Most lenders in our network look for a credit score around 650 or higher. A lower score can still get a look, but approval is never guaranteed. Read our guide on business loans with bad credit.",
+      link: { text: "business loans with bad credit", to: "/blog/how-to-get-a-business-loan-with-bad-credit-in-canada" }
+    },
+    {
+      question: "Should I lease or buy business equipment in Canada?",
+      answer: "A loan gets you ownership at the end. A lease is a long-term rental, usually with an option to buy, return or renew at the end. Compare the two in detail in our guide.",
+      link: { text: "our guide", to: "/blog/equipment-lease-vs-loan-canada" }
+    },
+    {
+      question: "Is it better to finance new or used equipment?",
+      answer: "Most lenders in our network finance both. Used equipment can lower your monthly payment and keep cash free. Lenders may view new and used equipment differently, so see our comparison.",
+      link: { text: "our comparison", to: "/blog/used-vs-new-equipment-which-one-lenders-prefer-to-finance" }
     }
   ];
+
+  const renderAnswer = (faq: { answer: string; link?: { text: string; to: string } }) => {
+    if (!faq.link) return faq.answer;
+    const [before, after] = faq.answer.split(faq.link.text);
+    return (
+      <Fragment>
+        {before}
+        <Link to={faq.link.to} className="text-secondary underline hover:no-underline">{faq.link.text}</Link>
+        {after}
+      </Fragment>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background">
       {/* FAQPage schema is rendered inline further down this page, so this
           SEOHead intentionally carries the Service schema only. */}
       <SEOHead
-        title="Equipment Financing Canada | Finance Business Equipment"
+        title="Business Equipment Loans & Financing in Canada | True North"
         description="Finance business equipment in Canada from $5,000 to $800,000. Preserve working capital, with lenders that often decide in 24-48 hours, and use the equipment itself as collateral."
         canonicalUrl="https://truenorthbusinessloan.ca/equipment-financing"
         keywords={["equipment financing canada", "business equipment loan", "finance machinery canada", "equipment leasing canada"]}
@@ -256,6 +291,11 @@ const EquipmentFinancing = () => {
                       </li>
                     ))}
                   </ul>
+                  {type.link && (
+                    <Link to={type.link.to} className="mt-4 inline-block text-sm font-medium text-secondary underline hover:no-underline">
+                      {type.link.text}
+                    </Link>
+                  )}
                 </CardContent>
               </Card>
             ))}
@@ -323,6 +363,25 @@ const EquipmentFinancing = () => {
                 </CardContent>
               </Card>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Cost Section */}
+      <section className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-6 text-center">
+              How much does equipment financing cost in Canada?
+            </h2>
+            <p className="text-lg text-muted-foreground font-serif mb-4">
+              Equipment financing is a business loan secured by the equipment you buy. Current terms on this page: interest from Prime + 1% to 12%, depending on credit; repayment over 24 to 84 months; down payment from 0% to 20%, depending on the equipment. Your exact rate depends on your credit, your business history and the lender that approves the file.
+            </p>
+            <p className="text-lg font-serif">
+              <Link to="/blog/equipment-financing-in-canada-how-to-qualify-and-what-it-costs" className="text-secondary underline hover:no-underline">
+                See how the costs compare in our guide
+              </Link>
+            </p>
           </div>
         </div>
       </section>
@@ -399,7 +458,7 @@ const EquipmentFinancing = () => {
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="pb-6 text-muted-foreground font-serif leading-relaxed">
-                    {faq.answer}
+                    {renderAnswer(faq)}
                   </AccordionContent>
                 </AccordionItem>
               ))}
