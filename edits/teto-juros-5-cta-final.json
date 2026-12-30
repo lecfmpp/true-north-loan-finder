@@ -1,0 +1,7 @@
+{
+  "slug": "maximum-interest-rate-business-loan-canada",
+  "field": "content",
+  "find": "</details></div><h2>Sources</h2>",
+  "replace": "</details></div><p><strong>Check your options in 60 seconds.</strong> <a href=\"/loan-estimator\">See your offers</a> with the True North loan estimator, or read about <a href=\"/small-business-loans\">small business loans</a> and the <a href=\"/merchant-cash-advance\">merchant cash advance</a>.</p><h2>Sources</h2>",
+  "reason": "tn-teto-juros: final CTA with link to /loan-estimator. No 'guaranteed' or 'instant approval'."
+}

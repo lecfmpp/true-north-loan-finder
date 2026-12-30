@@ -1,0 +1,7 @@
+{
+  "slug": "maximum-interest-rate-business-loan-canada",
+  "field": "meta_title",
+  "find": "Maximum Interest Rate on Business Loans in Canada (2026)",
+  "replace": "Max Interest Rate on Business Loans in Canada (2026)",
+  "reason": "tn-teto-juros: approved title (PR #172), 52 characters. Needs meta_title in ALLOWED_FIELDS of scripts/edit-blog-post.mjs."
+}
