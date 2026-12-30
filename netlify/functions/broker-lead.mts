@@ -11,6 +11,7 @@ const FIELDS = [
   "email",
   "phone",
   "page",
+  "test",
   "leads_per_month_today",
   "leads_are_qualified",
   "salespeople",

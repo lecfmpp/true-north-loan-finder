@@ -4,9 +4,9 @@ import { ArrowLeft, Check, Mail, MessageSquare, Users, X } from "lucide-react";
 import CalBooking from "@/components/CalBooking";
 import SEOHead from "@/components/SEOHead";
 import VideoEmbed from "@/components/VideoEmbed";
-import { loadBrokerTracking, sendBrokerLead } from "@/lib/brokerLead";
+import { isTestMode, loadBrokerTracking, sendBrokerLead } from "@/lib/brokerLead";
 import { formatPhone, isEmail, normalizePhone, suggestEmail } from "@/lib/contactFormat";
-import { trackEvent } from "@/lib/tracking";
+import { trackEvent as sendEvent } from "@/lib/tracking";
 
 // ---- Settings ---------------------------------------------------------------
 // Sales video: a YouTube or Vimeo link, or a file in /public ("/videos/vsl.mp4").
@@ -200,6 +200,8 @@ const adTags = () => window as unknown as Record<"fbq" | "gtag", ((...args: unkn
 
 const Booking = () => {
   const { search } = useLocation();
+  const testMode = isTestMode(search);
+  const trackEvent: typeof sendEvent = (...args) => { if (!testMode) sendEvent(...args); };
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -265,7 +267,7 @@ const Booking = () => {
     }
     // Custom event on purpose: the standard "Lead" is a business owner looking for a loan.
     // Counted once, even if the broker goes back and changes an answer.
-    if (!leadSent.current) {
+    if (!leadSent.current && !testMode) {
       leadSent.current = true;
       const w = adTags();
       w.fbq?.("trackCustom", "BrokerLead", { content_name: "broker_leads_form" });
@@ -302,6 +304,7 @@ const Booking = () => {
   const onBooked = () => {
     if (booked.current) return;
     booked.current = true;
+    if (testMode) return;
     const w = adTags();
     w.fbq?.("track", "Schedule", { content_name: "broker_leads_call" });
     w.gtag?.("event", "broker_call_booked");
@@ -311,6 +314,7 @@ const Booking = () => {
   if (step > contactStep) {
     const ad = new URLSearchParams(search).get("utm_content");
     const notes = [
+      ...(testMode ? ["TEST"] : []),
       ...questions.map((q) => `${q.label} ${answers[q.id]}`),
       `Phone: ${normalizePhone(phone) ?? phone}`,
       ...(ad ? [`Ad: ${ad}`] : []),
@@ -431,7 +435,7 @@ const Booking = () => {
 
 // ---- Page -------------------------------------------------------------------
 const BrokerLeads = () => {
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
 
   useEffect(loadBrokerTracking, []);
 
@@ -453,6 +457,11 @@ const BrokerLeads = () => {
         canonicalUrl="https://truenorthbusinessloan.ca/broker-leads"
         noindex
       />
+      {isTestMode(search) && (
+        <p role="status" className="bg-foreground px-4 py-2 text-center font-semibold text-background">
+          Test mode: this form does not count as a conversion
+        </p>
+      )}
       <header className="bg-primary">
         <div className="mx-auto flex max-w-5xl items-center px-4 py-2">
           <img src="/lovable-uploads/327718f8-3972-44ab-9e0a-0ab928587c31.png" alt="TrueNorth Business Loan" width={160} height={36} className="h-9 w-auto object-contain" />
