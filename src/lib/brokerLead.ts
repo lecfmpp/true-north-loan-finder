@@ -15,7 +15,7 @@ export function loadBrokerTracking(): void {
 }
 
 /** Sends the form to WiseFunnel through our server. Never throws, so booking is never blocked. */
-export async function sendBrokerLead(contact: { name: string; email: string }, answers: Record<string, string>): Promise<void> {
+export async function sendBrokerLead(contact: { name: string; email: string; phone: string }, answers: Record<string, string>): Promise<void> {
   const params = new URLSearchParams(window.location.search);
   const utms = Object.fromEntries(UTM_KEYS.map((key) => [key, params.get(key) ?? ""]));
   try {

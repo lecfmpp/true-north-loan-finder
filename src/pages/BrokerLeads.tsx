@@ -1,10 +1,11 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, InputHTMLAttributes, ReactNode, forwardRef, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, Check, Mail, MessageSquare, Users, X } from "lucide-react";
 import CalBooking from "@/components/CalBooking";
 import SEOHead from "@/components/SEOHead";
 import VideoEmbed from "@/components/VideoEmbed";
 import { loadBrokerTracking, sendBrokerLead } from "@/lib/brokerLead";
+import { formatPhone, isEmail, normalizePhone, suggestEmail } from "@/lib/contactFormat";
 import { trackEvent } from "@/lib/tracking";
 
 // ---- Settings ---------------------------------------------------------------
@@ -165,6 +166,36 @@ const Calculator = () => {
 };
 
 // ---- Booking ----------------------------------------------------------------
+interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+  id: string;
+  label: string;
+  error?: ReactNode;
+}
+
+const Field = forwardRef<HTMLInputElement, FieldProps>(({ id, label, error, ...input }, ref) => (
+  <div>
+    <label htmlFor={id} className="mb-2 block font-semibold">{label}</label>
+    <input
+      ref={ref}
+      id={id}
+      required
+      aria-invalid={Boolean(error)}
+      aria-describedby={error ? `${id}-error` : undefined}
+      className="min-h-[48px] w-full rounded-lg border border-input bg-background px-4 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary aria-[invalid=true]:border-destructive"
+      {...input}
+    />
+    {error && <div id={`${id}-error`} role="alert" className="mt-2 text-sm font-medium text-destructive">{error}</div>}
+  </div>
+));
+Field.displayName = "Field";
+
+type Contact = "name" | "email" | "phone";
+const CONTACT_CHECKS: Record<Contact, (value: string) => string | null> = {
+  name: (v) => (v.trim() ? null : "Enter your name."),
+  email: (v) => (isEmail(v.trim()) ? null : "Enter a full email address, like name@company.ca."),
+  phone: (v) => (normalizePhone(v) ? null : "Enter a 10-digit Canadian number, like (416) 555-0123."),
+};
+
 const adTags = () => window as unknown as Record<"fbq" | "gtag", ((...args: unknown[]) => void) | undefined>;
 
 const Booking = () => {
@@ -172,6 +203,11 @@ const Booking = () => {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<Contact, string | null>>>({});
+  const [emailHint, setEmailHint] = useState<string | null>(null);
+  const emailConfirmed = useRef("");
+  const inputs = useRef<Partial<Record<Contact, HTMLInputElement | null>>>({});
   const [step, setStep] = useState(0);
   const leadSent = useRef(false);
   const lastSent = useRef("");
@@ -204,10 +240,24 @@ const Booking = () => {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    const found = { name: CONTACT_CHECKS.name(name), email: CONTACT_CHECKS.email(email), phone: CONTACT_CHECKS.phone(phone) };
+    setErrors(found);
+    const wrong = (Object.keys(found) as Contact[]).find((field) => found[field]);
+    // A likely typo stops the form once. Sending the same address again confirms it.
+    const hint = found.email ? null : suggestEmail(email.trim());
+    const askEmail = Boolean(hint) && emailConfirmed.current !== email;
+    if (hint) {
+      setEmailHint(hint);
+      emailConfirmed.current = email;
+    }
+    if (wrong || askEmail) {
+      inputs.current[wrong ?? "email"]?.focus();
+      return;
+    }
     trackEvent("broker_form_completed", answers);
     // Sent before booking, so brokers who never pick a time are kept too.
     // Sent again only if they went back and changed something.
-    const contact = { name: name.trim(), email: email.trim() };
+    const contact = { name: name.trim(), email: email.trim(), phone: normalizePhone(phone) ?? "" };
     const current = JSON.stringify([contact, answers]);
     if (lastSent.current !== current) {
       lastSent.current = current;
@@ -224,6 +274,31 @@ const Booking = () => {
     goTo(contactStep + 1);
   };
 
+  const change = (field: Contact, value: string) => {
+    ({ name: setName, email: setEmail, phone: setPhone })[field](value);
+    setErrors((prev) => ({ ...prev, [field]: null }));
+    if (field === "email") setEmailHint(null);
+  };
+
+  // Checks a field when the person leaves it, but does not complain about one still empty.
+  const check = (field: Contact, value: string) => {
+    if (!value.trim()) return;
+    const error = CONTACT_CHECKS[field](value);
+    setErrors((prev) => ({ ...prev, [field]: error }));
+    if (field === "email") setEmailHint(suggestEmail(value.trim()));
+  };
+
+  // Writes the formatted number at once, keeping the cursor after the same digit.
+  const typePhone = ({ target }: ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhone(target.value);
+    const after = target.value.slice(target.selectionStart ?? target.value.length).replace(/\D/g, "").length;
+    let caret = formatted.length;
+    for (let left = after; left > 0 && caret > 0; caret--) if (/\d/.test(formatted[caret - 1])) left--;
+    target.value = formatted;
+    target.setSelectionRange(caret, caret);
+    change("phone", formatted);
+  };
+
   const onBooked = () => {
     if (booked.current) return;
     booked.current = true;
@@ -237,6 +312,7 @@ const Booking = () => {
     const ad = new URLSearchParams(search).get("utm_content");
     const notes = [
       ...questions.map((q) => `${q.label} ${answers[q.id]}`),
+      `Phone: ${normalizePhone(phone) ?? phone}`,
       ...(ad ? [`Ad: ${ad}`] : []),
     ].join("\n");
     return (
@@ -253,8 +329,6 @@ const Booking = () => {
       </div>
     );
   }
-
-  const inputClass = "min-h-[48px] w-full rounded-lg border border-input bg-background px-4 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
   const total = contactStep + 1;
 
@@ -301,17 +375,51 @@ const Booking = () => {
             </div>
           </>
         ) : (
-          <form onSubmit={submit}>
+          <form onSubmit={submit} noValidate>
             <h2 ref={heading} tabIndex={-1} className="mb-5 text-2xl font-semibold outline-none">Who is the call with?</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <label className="block">
-                <span className="mb-2 block font-semibold">Your name</span>
-                <input type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
-              </label>
-              <label className="block">
-                <span className="mb-2 block font-semibold">Work email</span>
-                <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-              </label>
+            <div className="grid gap-4 md:grid-cols-3">
+              <Field
+                ref={(el) => { inputs.current.name = el; }}
+                id="broker-name"
+                label="Your name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => change("name", e.target.value)}
+                error={errors.name}
+              />
+              <Field
+                ref={(el) => { inputs.current.email = el; }}
+                id="broker-email"
+                label="Work email"
+                type="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="name@company.ca"
+                value={email}
+                onChange={(e) => change("email", e.target.value)}
+                onBlur={(e) => check("email", e.target.value)}
+                error={emailHint ? (
+                  <>
+                    Did you mean{" "}
+                    <button type="button" onClick={() => change("email", emailHint)} className="min-h-[44px] break-all text-left underline">{emailHint}</button>?
+                  </>
+                ) : errors.email}
+              />
+              <Field
+                ref={(el) => { inputs.current.phone = el; }}
+                id="broker-phone"
+                label="Phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="(416) 555-0123"
+                value={phone}
+                onChange={typePhone}
+                onBlur={(e) => check("phone", e.target.value)}
+                error={errors.phone}
+              />
             </div>
             <button type="submit" className={`${buttonClass} mt-6`}>See available times</button>
           </form>
