@@ -77,9 +77,9 @@ const SmallBusinessLoans = () => {
   ];
 
   const requirements = [
-    "Business operating for at least 1 year",
-    "Minimum annual revenue of $100,000",
-    "Personal credit score of 650+",
+    "Business operating for at least 6 months",
+    "Minimum monthly revenue of $10,000",
+    "Personal credit score of 600+",
     "Clear business plan and purpose for funds",
     "Strong business cash flow",
     "Up-to-date financial statements"
