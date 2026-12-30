@@ -5,7 +5,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/lovable-uploads/eae8a3b3-6d86-4fe4-9e17-17b808de0d2e.png" type="image/png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; worker-src 'self' blob: data:; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://calendly.com https://www.googletagmanager.com;">
+    <meta name="facebook-domain-verification" content="cpsa8b9fy3tuq2772ivc50dghgdwqd" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; worker-src 'self' blob: data:; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self' https://cal.com https://app.cal.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://calendly.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://td.doubleclick.net https://www.google.com;">
     <title>Get Business Loans in 24hrs | True North Business Loan</title>
     <meta name="description" content="Need fast business funding? Get $5K-$800K approved in 24 hours. Compare top Canadian lenders instantly. Start your application now!" />
     <meta name="keywords" content="business loans canada, fast business funding, equipment financing, merchant cash advance, invoice factoring, small business loans, same day approval, canadian business financing" />
@@ -42,13 +43,19 @@
     <!-- Google AdSense (publisher ca-pub-8683510933527854) -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8683510933527854"
             crossorigin="anonymous"></script>
+
+    <!-- WiseFunnel visit tracking -->
+    <script async src="https://wisefunnel.io/wf.js" data-site="60c95f45-ba9b-4d3c-ad5c-ed1e4b94eec8"></script>
+
+    <!-- Visiflow.me — form-fill + general navigation analytics -->
+    <script>window.rastro=window.rastro||function(){(rastro.q=rastro.q||[]).push(arguments)};</script>
+    <script async src="https://upgmfqoichsowzqlrive.supabase.co/functions/v1/rastro-ingest/s.js?k=rs_498c5f107054de1cb8"></script>
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Merriweather:wght@400;700&display=swap"></noscript>
     
     <!-- Preload Critical Assets -->
     <link rel="preload" href="/lovable-uploads/b490bc99-b9b3-432b-aac9-6a6af67fd9fc.png" as="image" fetchpriority="high">
     <link rel="preload" href="/lovable-uploads/eae8a3b3-6d86-4fe4-9e17-17b808de0d2e.png" as="image">
-    <link rel="modulepreload" href="/src/main.tsx">
     <style>
       /* Critical CSS - Inline this for fastest rendering */
       
@@ -134,9 +141,11 @@
         
         gtag.onload = function() {
           window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-3TZTL45442');
+          // Expose gtag globally so conversion tracking (src/lib/tracking.ts) can call it.
+          window.gtag = function(){ window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', 'G-3TZTL45442');         // GA4
+          window.gtag('config', 'AW-17355985332');       // Google Ads — account that owns the "Submit lead form" conversion
         };
       });
       
@@ -181,7 +190,7 @@
       },
       "contactPoint": {
         "@type": "ContactPoint",
-        "telephone": "1-800-TRUE-NORTH",
+        "email": "info@truenorthbusinessloan.ca",
         "contactType": "customer service"
       },
       "sameAs": [
@@ -254,8 +263,8 @@
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '1107000744692171');
-      fbq('init', '4152496941697725');
+      // TrueNorth pixel owned by the business portfolio (replaces 1794300668318826, which was stuck in a personal ad account)
+      fbq('init', '2052010552162936');
       fbq('track', 'PageView');
     });
     </script>
@@ -263,14 +272,6 @@
   </head>
 
   <body>
-    <!-- Meta Pixel Noscript -->
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1107000744692171&ev=PageView&noscript=1"
-    /></noscript>
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=4152496941697725&ev=PageView&noscript=1"
-    /></noscript>
-    
     <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

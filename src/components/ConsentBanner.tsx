@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +22,7 @@ interface ConsentSettings {
 const ConsentBanner = () => {
   const [showBanner, setShowBanner] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
   const [consent, setConsent] = useState<ConsentSettings>({
     necessary: true, // Always true, can't be disabled
     analytics: false,
@@ -40,6 +41,19 @@ const ConsentBanner = () => {
       updateGoogleConsent(parsedConsent);
     }
   }, []);
+
+  // Publish the banner's height as --consent-h, so pages with their own bottom bar (the quiz's Back/Next)
+  // can sit above it instead of underneath.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = bannerRef.current;
+    if (!showBanner || !el) { root.style.setProperty('--consent-h', '0px'); return; }
+    const set = () => root.style.setProperty('--consent-h', el.offsetHeight + 'px');
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => { ro.disconnect(); root.style.setProperty('--consent-h', '0px'); };
+  }, [showBanner]);
 
   const updateGoogleConsent = (consentSettings: ConsentSettings) => {
     // Update Google Analytics consent
@@ -98,7 +112,7 @@ const ConsentBanner = () => {
 
   return (
     <>
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t shadow-lg">
+      <div ref={bannerRef} className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t shadow-lg">
         <div className="px-3 py-2 sm:px-4 sm:py-3">
           <div className="max-w-6xl mx-auto">
             {/* Mobile Layout - Stacked */}

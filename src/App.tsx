@@ -3,11 +3,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-import { Routes, Route, BrowserRouter } from "react-router-dom";
+import { Routes, Route, BrowserRouter, Navigate, useLocation } from "react-router-dom";
 // Defer heavy widgets to improve LCP/CLS
 import { lazy, Suspense } from "react";
 const LazySocialProofWidget = lazy(() => import("@/components/SocialProofWidget"));
-const MerchantGrowthRedirect = lazy(() => import("@/components/MerchantGrowthRedirect"));
 import ConsentBanner from "@/components/ConsentBanner";
 import WebMCPTools from "@/components/WebMCPTools";
 
@@ -18,6 +17,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import Home from "./pages/Home";
 import Quiz from "./pages/Quiz";
 import Results from "./pages/Results";
+import AdLanding from "./pages/AdLanding";
 
 // Lazy load non-critical pages for better performance
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
@@ -41,12 +41,12 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const Compare = lazy(() => import("./pages/Compare"));
 const Application = lazy(() => import("./pages/Application"));
-const ApplicationUS = lazy(() => import("./pages/ApplicationUS"));
 const ApplicationSuccess = lazy(() => import("./pages/ApplicationSuccess"));
 const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
 const EmailVerified = lazy(() => import("./pages/EmailVerified"));
 const CanadianApplication = lazy(() => import("./pages/CanadianApplication"));
 const BrokerSignup = lazy(() => import("./pages/BrokerSignup"));
+const BrokerLeads = lazy(() => import("./pages/BrokerLeads"));
 const BrokerLpVideo = lazy(() => import("./pages/BrokerLpVideo"));
 const BrokerPaymentSuccess = lazy(() => import("./pages/BrokerPaymentSuccess"));
 // Removed ConfirmPartner component
@@ -65,6 +65,9 @@ const PageLoader = () => (
 // (BrowserRouter needs window.history and cannot render on the server).
 export const AppRoutes = () => {
   const [widgetsReady, setWidgetsReady] = React.useState(false);
+  // Ad landing pages stay free of the social-proof popup.
+  const { pathname } = useLocation();
+  const isAdLanding = pathname.startsWith("/funding/") || pathname.startsWith("/broker-leads");
   React.useEffect(() => {
     const onLoad = () => setWidgetsReady(true);
     if (document.readyState === 'complete') setWidgetsReady(true);
@@ -77,12 +80,13 @@ export const AppRoutes = () => {
       <ScrollToTop />
       {/* Defer non-critical widgets until after load */}
       <Suspense fallback={null}>
-        {widgetsReady && <LazySocialProofWidget />}
+        {widgetsReady && !isAdLanding && <LazySocialProofWidget />}
       </Suspense>
       <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/loan-estimator" element={<Quiz />} />
               <Route path="/results/:responseId" element={<Results />} />
+              <Route path="/funding/:slug" element={<AdLanding />} />
               <Route path="/how-it-works" element={
                 <Suspense fallback={<PageLoader />}>
                   <HowItWorks />
@@ -168,11 +172,7 @@ export const AppRoutes = () => {
                   <Compare />
                 </Suspense>
               } />
-              <Route path="/application-usa" element={
-                <Suspense fallback={<PageLoader />}>
-                  <ApplicationUS />
-                </Suspense>
-              } />
+              <Route path="/application-usa" element={<Navigate to="/application-canadian" replace />} />
               <Route path="/application-canadian" element={
                 <Suspense fallback={<PageLoader />}>
                   <CanadianApplication />
@@ -203,6 +203,11 @@ export const AppRoutes = () => {
                   <BrokerSignup />
                 </Suspense>
               } />
+              <Route path="/broker-leads" element={
+                <Suspense fallback={<PageLoader />}>
+                  <BrokerLeads />
+                </Suspense>
+              } />
               <Route path="/broker-lp-video" element={
                 <Suspense fallback={<PageLoader />}>
                   <BrokerLpVideo />
@@ -211,11 +216,6 @@ export const AppRoutes = () => {
               <Route path="/broker-payment-success" element={
                 <Suspense fallback={<PageLoader />}>
                   <BrokerPaymentSuccess />
-                </Suspense>
-              } />
-              <Route path="/merchant-growth-redirect" element={
-                <Suspense fallback={<PageLoader />}>
-                  <MerchantGrowthRedirect />
                 </Suspense>
               } />
               {/* Removed confirm-partner route */}

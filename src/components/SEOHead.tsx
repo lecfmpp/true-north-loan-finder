@@ -18,6 +18,8 @@ interface SEOHeadProps {
     tags?: string[];
   };
   structuredData?: any;
+  /** Paid-ad landing pages stay out of search. */
+  noindex?: boolean;
 }
 
 const SEOHead = ({
@@ -28,7 +30,8 @@ const SEOHead = ({
   ogType = "website",
   ogImage = "https://truenorthbusinessloan.ca/lovable-uploads/e80bb666-2b36-4875-bd9f-78f3e944d749.png",
   article,
-  structuredData
+  structuredData,
+  noindex = false
 }: SEOHeadProps) => {
   
   // Router location works on both the client and the server; window does not.
@@ -93,8 +96,8 @@ const SEOHead = ({
     updateMetaTag('description', description);
     updateMetaTag('keywords', keywords.join(', '));
     updateMetaTag('author', 'True North Business Loan');
-    updateMetaTag('robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
-    updateMetaTag('googlebot', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
+    updateMetaTag('robots', noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
+    updateMetaTag('googlebot', noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
     
     // Open Graph tags
     updateMetaTag('og:title', title, true);

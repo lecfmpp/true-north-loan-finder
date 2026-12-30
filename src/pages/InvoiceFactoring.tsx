@@ -72,7 +72,7 @@ const InvoiceFactoring = () => {
     {
       step: "3",
       title: "Receive Advance",
-      description: "Get 80-95% of invoice value within 24 hours"
+      description: "Get 80-95% of invoice value, typically within a day or two once the factor approves your invoices"
     },
     {
       step: "4",
@@ -145,7 +145,7 @@ const InvoiceFactoring = () => {
     },
     {
       question: "How quickly can I get my money?",
-      answer: "Once approved, most factors can provide funding within 24 hours of submitting your invoices. The initial setup and approval process typically takes 1-3 business days."
+      answer: "Once approved, most factors can provide funding within a day or two of submitting your invoices. The initial setup and approval process typically takes 1-3 business days. Exact timing is set by the factor."
     },
     {
       question: "What happens if my customer doesn't pay?",
@@ -156,8 +156,8 @@ const InvoiceFactoring = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Invoice Factoring | Get 80-95% Cash in 24hrs Canada"
-        description="Convert invoices to cash in 24hrs! Get 80-95% of invoice value immediately. No debt, flexible funding grows with your business."
+        title="Invoice Factoring Canada | Get 80-95% of Invoice Value"
+        description="Convert invoices into cash flow fast. Get 80-95% of invoice value once the factor approves. No debt, flexible funding grows with your business."
         keywords={[
           "invoice factoring canada",
           "accounts receivable factoring",
@@ -175,7 +175,7 @@ const InvoiceFactoring = () => {
           "@context": "https://schema.org",
           "@type": "FinancialProduct",
           "name": "Invoice Factoring - True North Business Loan", 
-          "description": "Convert your outstanding invoices into immediate cash flow. Get 80-95% of invoice value within 24 hours.",
+          "description": "Convert your outstanding invoices into cash flow. Get 80-95% of invoice value once the factor approves your invoices.",
           "provider": {
             "@type": "Organization",
             "name": "True North Business Loan",
@@ -183,7 +183,7 @@ const InvoiceFactoring = () => {
           },
           "offers": {
             "@type": "Offer",
-            "description": "Invoice factoring with 80-95% advance rates and 24-hour funding"
+            "description": "Invoice factoring with 80-95% advance rates and fast funding once the factor approves"
           }
         }}
       />
@@ -198,17 +198,17 @@ const InvoiceFactoring = () => {
             </Badge>
             
             <h1 className="text-4xl lg:text-6xl font-bold font-sans text-primary mb-6 leading-tight">
-              Turn Invoices into 
-              <span className="text-secondary">Cash in 24 Hours</span>
+              Turn Invoices into
+              <span className="text-secondary">Cash, Fast</span>
             </h1>
             
             <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto font-serif">
-              Solve cash flow problems instantly! Get 80-95% of your invoice value in 24 hours. No debt on your balance sheet. Perfect for B2B businesses waiting 30-90 days for payment.
+              Solve cash flow problems fast! Get 80-95% of your invoice value once the factor approves your invoices. No debt on your balance sheet. Perfect for B2B businesses waiting 30-90 days for payment.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <Button asChild variant="cta" size="xl" className="text-lg px-8 shadow-lg hover:shadow-xl transition-all">
-                <Link to="/loan-estimator">Get Cash in 24 Hours →</Link>
+                <Link to="/loan-estimator">See Your Options Today →</Link>
               </Button>
               <Button asChild variant="outline" size="xl" className="text-lg px-8 border-2 hover:bg-primary hover:text-primary-foreground">
                 <Link to="/how-it-works">See How Factoring Works</Link>
@@ -221,8 +221,8 @@ const InvoiceFactoring = () => {
                 <div className="text-sm text-muted-foreground">Advance Rate</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-primary">24 Hours</div>
-                <div className="text-sm text-muted-foreground">Funding Time</div>
+                <div className="text-2xl font-bold text-primary">Fast</div>
+                <div className="text-sm text-muted-foreground">Funding time (factor-dependent)</div>
               </div>
               <div>
                 <div className="text-2xl font-bold text-primary">1-5%</div>
@@ -441,7 +441,7 @@ const InvoiceFactoring = () => {
                   </div>
                   <div>
                     <div className="font-semibold text-primary mb-1">Funding Time:</div>
-                    <div className="text-muted-foreground font-serif">24 hours after approval</div>
+                    <div className="text-muted-foreground font-serif">Fast after approval (set by the factor)</div>
                   </div>
                   <div>
                     <div className="font-semibold text-primary mb-1">Invoice Terms:</div>

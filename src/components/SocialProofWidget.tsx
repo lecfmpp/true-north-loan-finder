@@ -20,9 +20,9 @@ const SocialProofWidget = () => {
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
 
   // Check if current route should be excluded
-  const shouldHide = config?.excluded_routes?.some(path => 
-    location.pathname.startsWith(path)
-  ) || false;
+  // No pop-ups over the funnel, whatever the saved config says.
+  const shouldHide = ['/loan-estimator', '/results/', '/application', ...(config?.excluded_routes ?? [])]
+    .some(path => location.pathname.startsWith(path));
 
   useEffect(() => {
     fetchNotifications();
@@ -69,7 +69,8 @@ const SocialProofWidget = () => {
         .order('display_order', { ascending: true });
 
       if (error) throw error;
-      setNotifications(data || []);
+      // Rows naming a lender we no longer mention are skipped.
+      setNotifications((data || []).filter((n) => !/merchant\s*growth/i.test(n.lender ?? "")));
     } catch (error) {
       console.error('Error fetching social proof notifications:', error);
     }

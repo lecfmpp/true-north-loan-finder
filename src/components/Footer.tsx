@@ -109,10 +109,25 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-primary-foreground/20 mt-8 pt-8">
+        {/* Broker disclosure + MCA cost (visible without clicking) */}
+        <div className="border-t border-primary-foreground/20 mt-8 pt-8 space-y-4">
+          <p className="text-primary-foreground/70 text-xs leading-relaxed max-w-4xl">
+            True North Business Loan is a business financing broker. We are not a lender. There is no
+            cost to apply. Financing is subject to lender approval; costs and terms are set by the
+            lender and shown before you sign. Kitchener, Ontario, Canada · info@truenorthbusinessloan.ca
+          </p>
+          {/* LEGAL REVIEW: MCA cost disclosure — confirm factor-rate wording/example with lawyer before launch */}
+          <p className="text-primary-foreground/70 text-xs leading-relaxed max-w-4xl">
+            A merchant cash advance is a purchase of future sales, not a bank loan, and usually costs
+            more than one. Cost is quoted as a factor rate. Example: $50,000 at a 1.30 factor means
+            $65,000 repaid. Your lender provides the exact terms before you sign.
+          </p>
+        </div>
+
+        <div className="border-t border-primary-foreground/20 mt-6 pt-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="text-primary-foreground/80 text-sm">
-              © 2024 True North Business Loan. All rights reserved.
+              © 2026 True North Business Loan. All rights reserved.
             </p>
             <div className="flex space-x-6 text-sm">
               <Link to="/privacy" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">

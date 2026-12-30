@@ -70,7 +70,7 @@ const ApplicationSuccess = () => {
                 <div>
                   <h3 className="font-semibold mb-1">Initial Review</h3>
                   <p className="text-sm text-muted-foreground">
-                    Our team will review your application within 24 hours and may contact you for additional information.
+                    Our team will review your application promptly and may contact you for additional information.
                   </p>
                 </div>
               </div>

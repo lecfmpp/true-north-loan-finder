@@ -11,7 +11,7 @@ const Compare = () => {
   const comparisonData = [
     {
       feature: "Approval Time",
-      us: "24-48 hours",
+      us: "Often 24-48 hours",
       banks: "2-8 weeks",
       usIcon: <Clock className="h-5 w-5 text-success" />,
       bankIcon: <Clock className="h-5 w-5 text-destructive" />
@@ -56,7 +56,7 @@ const Compare = () => {
   const benefits = [
     {
       title: "Faster Funding",
-      description: "Get approved and funded in 24-48 hours vs weeks with banks",
+      description: "Lenders in our network often decide in 24-48 hours vs weeks with banks",
       icon: <Clock className="h-8 w-8 text-primary" />
     },
     {
@@ -113,7 +113,7 @@ const Compare = () => {
                 Banks Taking Too Long? <span className="text-secondary">Compare Your Options</span>
               </h1>
               <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto font-serif">
-                See exactly why thousands of Canadian businesses choose alternative lenders over banks: 24-48hr approval, lower credit requirements, and flexible terms that actually work for your business.
+                See why thousands of Canadian businesses choose alternative lenders over banks: lenders that often decide in 24-48 hrs, lower credit requirements, and flexible terms that actually work for your business.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" variant="cta" asChild className="shadow-lg hover:shadow-xl transition-all">
@@ -277,8 +277,8 @@ const Compare = () => {
               Ready to Experience the Difference?
             </h2>
             <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto font-serif">
-              Don't wait weeks for a bank decision. Get your business loan quote in minutes 
-              and funding in 24-48 hours.
+              Don't wait weeks for a bank decision. See your options in minutes,
+              with lenders that often decide in 24-48 hours.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="secondary" asChild>

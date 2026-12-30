@@ -12,6 +12,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { sendApplicationToWisefunnel } from "@/lib/wisefunnelApplication";
+import { fireConversion } from "@/lib/tracking";
 import { ApplicationAuth } from "@/components/ApplicationAuth";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -586,6 +588,9 @@ const Application = () => {
         console.error('Error sending application email:', emailError);
       }
 
+      // Complete application -> WiseFunnel CRM (no SSN / DOB / tax ids / documents)
+      await sendApplicationToWisefunnel('usa', submissionData as any, data.id);
+
       try {
         await supabase.functions.invoke('send-admin-notification', {
           body: {
@@ -597,12 +602,18 @@ const Application = () => {
         console.error('Error sending admin notification:', notificationError);
       }
 
-      // Track conversion
-      if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-16458367327/ads_conversion_SUBMIT_APPLICATION_1'
-        });
-      }
+      // Track the full-application conversion (GA4 + Meta now; Google Ads once an
+      // "application_submitted" action is created on AW-17355985332 and its send_to
+      // is added to CONVERSION_LABELS in src/lib/tracking.ts).
+      fireConversion("application_submitted", {
+        dedupeKey: data?.id,
+        // Identify the contact in Visiflow and tie the application to the recording.
+        contact: {
+          id: data?.id,
+          email: formData.email_address,
+          props: { source: "application_usa" },
+        },
+      });
 
       toast.success("Application submitted successfully!");
       if (data?.application_reference_number) {

@@ -30,7 +30,7 @@ const MerchantCashAdvance = () => {
     {
       icon: <Zap className="h-6 w-6 text-secondary" />,
       title: "Fast Funding",
-      description: "Get approved and funded in as little as 24 hours"
+      description: "Lenders in our network often decide fast, and funds can arrive quickly once you accept an offer"
     },
     {
       icon: <CreditCard className="h-6 w-6 text-secondary" />,
@@ -77,7 +77,7 @@ const MerchantCashAdvance = () => {
     {
       step: "4",
       title: "Funding",
-      description: "Receive funds in your account within 24-48 hours"
+      description: "Once you accept a lender's offer, funds can arrive quickly - often within a few business days, depending on the lender"
     },
     {
       step: "5",
@@ -132,7 +132,7 @@ const MerchantCashAdvance = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Merchant Cash Advance | $5K-$500K | No Fixed Payments"
-        description="Need working capital fast? Get $5K-$500K based on credit card sales. Flexible daily repayments. 24-48hr approval for restaurants & retail."
+        description="Need working capital fast? See options for $5K-$500K based on credit card sales. Flexible daily repayments. Lenders often decide in 24-48 hrs for restaurants & retail."
         keywords={[
           "merchant cash advance",
           "restaurant funding",
@@ -179,12 +179,12 @@ const MerchantCashAdvance = () => {
             </h1>
             
             <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto font-serif">
-              Get $5K-$500K based on your credit card sales! Perfect for restaurants, retail, and seasonal businesses. Repay from daily sales, not fixed monthly payments. Get approved in 24-48 hours.
+              See options for $5K-$500K based on your credit card sales! Perfect for restaurants, retail, and seasonal businesses. Repay from daily sales, not fixed monthly payments. Lenders in our network often decide in 24-48 hours.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <Button asChild variant="cta" size="xl" className="text-lg px-8 shadow-lg hover:shadow-xl transition-all">
-                <Link to="/loan-estimator">Get Approved Today →</Link>
+                <Link to="/loan-estimator">See Your Options Today →</Link>
               </Button>
               <Button asChild variant="outline" size="xl" className="text-lg px-8 border-2 hover:bg-primary hover:text-primary-foreground">
                 <Link to="/how-it-works">See MCA Benefits</Link>
@@ -197,8 +197,8 @@ const MerchantCashAdvance = () => {
                 <div className="text-sm text-muted-foreground">Advance Amount</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-primary">24-48 Hours</div>
-                <div className="text-sm text-muted-foreground">Funding Time</div>
+                <div className="text-2xl font-bold text-primary">Fast</div>
+                <div className="text-sm text-muted-foreground">Funding time (lender-dependent)</div>
               </div>
               <div>
                 <div className="text-2xl font-bold text-primary">6-18 Months</div>
@@ -463,7 +463,7 @@ const MerchantCashAdvance = () => {
             Need Fast Working Capital?
           </h2>
           <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto font-serif">
-            See if you qualify for a merchant cash advance and get funded within 24-48 hours
+            See the merchant cash advance options that may fit your business - lenders in our network often decide within 24-48 hours
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="xl" variant="secondary" className="text-lg px-8">

@@ -43,7 +43,7 @@ const Home = () => {
     {
       number: "3",
       title: "Funds Deposited in Your Bank", 
-      description: "Accept your offer and watch the money hit your account. Often same-day, always transparent - because your business can't wait for bureaucracy.",
+      description: "Accept a lender's offer and the funds are deposited into your account. Once you accept, funds can arrive quickly - often within a few business days, depending on the lender. Always transparent, because your business can't wait for bureaucracy.",
       icon: <Phone className="h-8 w-8 text-secondary" />
     }
   ];
@@ -132,15 +132,15 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Get Business Loans in 24hrs | True North Business Loan"
-        description="Need fast business funding? Get $5K-$800K approved in 24 hours. Compare top Canadian lenders instantly. Start your application now!"
+        title="Fast Business Loans $5K-$800K | True North Business Loan"
+        description="Need fast business funding? See the options you may qualify for in minutes and connect with top Canadian lenders. Start your application now!"
         keywords={[
           "fast business loans",
-          "24 hour approval",
-          "canadian business funding", 
+          "fast loan approval",
+          "canadian business funding",
           "quick business loans",
           "business loan approval",
-          "same day funding",
+          "fast business funding",
           "business financing canada",
           "equipment financing",
           "working capital loans",
@@ -169,12 +169,12 @@ const Home = () => {
               </h1>
               
               <p className="text-xl lg:text-2xl text-muted-foreground mb-8 font-serif">
-                Stop waiting weeks for bank approvals. Get $5K-$800K deposited in your account within 24 hours. Perfect for payroll, inventory, equipment, or seizing time-sensitive opportunities. Apply in 60 seconds, get approved today.
+                Stop waiting weeks for bank approvals. Get matched with lenders for $5K-$800K, and once you accept an offer, funds can arrive quickly - often within a few business days, depending on the lender. Perfect for payroll, inventory, equipment, or seizing time-sensitive opportunities. Apply in 60 seconds and see your options in minutes.
               </p>
               
               <div className="mb-6 flex flex-col sm:flex-row gap-4 justify-start">
                 <Button asChild variant="cta" size="xl" className="text-lg px-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg hover:shadow-xl transition-all">
-                  <Link to="/loan-estimator">Get Approved in 24 Hours →</Link>
+                  <Link to="/loan-estimator">See Your Options in Minutes →</Link>
                 </Button>
                 <Button asChild variant="outline" size="xl" className="text-lg px-8 border-2 hover:bg-primary hover:text-primary-foreground">
                   <Link to="/how-it-works">See How It Works</Link>
