@@ -158,7 +158,7 @@ const EquipmentFinancing = () => {
             </h1>
             
             <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto font-serif">
-              Get $5K to $500K to purchase vehicles, machinery, technology, and other essential business equipment. Preserve your working capital while growing your business.
+              Get $5K to $800K to purchase vehicles, machinery, technology, and other essential business equipment. Preserve your working capital while growing your business.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
@@ -172,7 +172,7 @@ const EquipmentFinancing = () => {
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
               <div>
-                <div className="text-2xl font-bold text-primary">$5K - $500K</div>
+                <div className="text-2xl font-bold text-primary">$5K - $800K</div>
                 <div className="text-sm text-muted-foreground">Loan Amount</div>
               </div>
               <div>
@@ -306,7 +306,7 @@ const EquipmentFinancing = () => {
                 <CardContent className="space-y-4">
                   <div>
                     <div className="font-semibold text-primary mb-1">Loan Amount:</div>
-                    <div className="text-muted-foreground font-serif">$5,000 - $500,000</div>
+                    <div className="text-muted-foreground font-serif">$5,000 - $800,000</div>
                   </div>
                   <div>
                     <div className="font-semibold text-primary mb-1">Interest Rates:</div>
