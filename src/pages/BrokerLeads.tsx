@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Mail, MessageSquare, Users, X } from "lucide-react";
 import CalBooking from "@/components/CalBooking";
 import SEOHead from "@/components/SEOHead";
 import VideoEmbed from "@/components/VideoEmbed";
+import { loadBrokerTracking, sendBrokerLead } from "@/lib/brokerLead";
 import { trackEvent } from "@/lib/tracking";
 
 // ---- Settings ---------------------------------------------------------------
@@ -173,6 +174,7 @@ const Booking = () => {
   const [email, setEmail] = useState("");
   const [step, setStep] = useState(0);
   const leadSent = useRef(false);
+  const lastSent = useRef("");
   const booked = useRef(false);
   const moved = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -203,6 +205,14 @@ const Booking = () => {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     trackEvent("broker_form_completed", answers);
+    // Sent before booking, so brokers who never pick a time are kept too.
+    // Sent again only if they went back and changed something.
+    const contact = { name: name.trim(), email: email.trim() };
+    const current = JSON.stringify([contact, answers]);
+    if (lastSent.current !== current) {
+      lastSent.current = current;
+      void sendBrokerLead(contact, answers);
+    }
     // Custom event on purpose: the standard "Lead" is a business owner looking for a loan.
     // Counted once, even if the broker goes back and changes an answer.
     if (!leadSent.current) {
@@ -314,6 +324,8 @@ const Booking = () => {
 // ---- Page -------------------------------------------------------------------
 const BrokerLeads = () => {
   const { hash } = useLocation();
+
+  useEffect(loadBrokerTracking, []);
 
   // Calculator ads link to #calculator. The page loads lazily and ScrollToTop runs first, so scroll here.
   useEffect(() => {
