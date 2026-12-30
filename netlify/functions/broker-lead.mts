@@ -9,6 +9,7 @@
 const FIELDS = [
   "name",
   "email",
+  "phone",
   "page",
   "leads_per_month_today",
   "leads_are_qualified",
