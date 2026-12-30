@@ -57,7 +57,9 @@ const AD_ROUTES = [
   'cash-flow',
   '20k',
   'growth',
-].map((slug) => `/funding/${slug}`)
+]
+  .map((slug) => `/funding/${slug}`)
+  .concat('/broker-leads')
 
 /**
  * Published blog slugs, read from Supabase at build time.
