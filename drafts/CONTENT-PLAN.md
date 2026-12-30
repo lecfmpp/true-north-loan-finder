@@ -48,7 +48,7 @@ redirecting `/privacy-policy` and `/terms-of-service` — is already fixed.)
 | 2 | BDC Business Loans in Canada: Rates, Eligibility, How to Apply | `bdc-business-loans-guide-canada` | bdc business loans | informational/high | P2 | drafting |
 | 3 | Business Loans in Ontario: Options, Rates & How to Qualify | `business-loans-ontario` | business loans ontario | commercial/local | P5 | drafting |
 | 4 | Business Loans in Alberta: Options, Rates & How to Qualify | `business-loans-alberta` | business loans alberta | commercial/local | P5 | published |
-| 5 | Business Loans in British Columbia | `business-loans-british-columbia` | business loans bc | commercial/local | P5 | backlog |
+| 5 | Business Loans in British Columbia | `business-loans-british-columbia` | business loans bc | commercial/local | P5 | published |
 | 6 | HVAC Contractor Financing in Canada | `hvac-contractor-financing-canada` | hvac business loan | commercial | P4 | backlog |
 | 7 | Dental Practice Financing in Canada | `dental-practice-financing-canada` | dental practice loan canada | commercial | P4 | backlog |
 | 8 | E-commerce Business Loans in Canada | `ecommerce-business-loans-canada` | ecommerce business loan | commercial | P4 | backlog |
