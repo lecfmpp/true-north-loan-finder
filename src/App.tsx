@@ -46,6 +46,7 @@ const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
 const EmailVerified = lazy(() => import("./pages/EmailVerified"));
 const CanadianApplication = lazy(() => import("./pages/CanadianApplication"));
 const BrokerSignup = lazy(() => import("./pages/BrokerSignup"));
+const BrokerLeads = lazy(() => import("./pages/BrokerLeads"));
 const BrokerLpVideo = lazy(() => import("./pages/BrokerLpVideo"));
 const BrokerPaymentSuccess = lazy(() => import("./pages/BrokerPaymentSuccess"));
 // Removed ConfirmPartner component
@@ -65,7 +66,8 @@ const PageLoader = () => (
 export const AppRoutes = () => {
   const [widgetsReady, setWidgetsReady] = React.useState(false);
   // Ad landing pages stay free of the social-proof popup.
-  const isAdLanding = useLocation().pathname.startsWith("/funding/");
+  const { pathname } = useLocation();
+  const isAdLanding = pathname.startsWith("/funding/") || pathname.startsWith("/broker-leads");
   React.useEffect(() => {
     const onLoad = () => setWidgetsReady(true);
     if (document.readyState === 'complete') setWidgetsReady(true);
@@ -199,6 +201,11 @@ export const AppRoutes = () => {
               <Route path="/broker-signup" element={
                 <Suspense fallback={<PageLoader />}>
                   <BrokerSignup />
+                </Suspense>
+              } />
+              <Route path="/broker-leads" element={
+                <Suspense fallback={<PageLoader />}>
+                  <BrokerLeads />
                 </Suspense>
               } />
               <Route path="/broker-lp-video" element={
