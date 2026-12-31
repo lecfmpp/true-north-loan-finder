@@ -1,6 +1,6 @@
 name: Daily blog post
 
-# Fully autonomous SEO/AEO blog post generator + publisher.
+# Manual SEO/AEO blog post generator (publishes only with dry_run = false).
 # Runs on GitHub's infrastructure, so it has real network access to Supabase
 # (unlike a local sandbox) and does not require any app to be open.
 #
@@ -12,11 +12,12 @@ name: Daily blog post
 #   SUPABASE_URL   (defaults to the True North project URL)
 #   GEMINI_MODEL   (leave unset: the script auto-selects a current model)
 
+# The daily schedule was removed on 2026-12-31: nothing is published without
+# Leandro's approval. New posts arrive as pull requests (blog-framework/DAILY-TASK.md)
+# and go live through publish-approved.yml. This stays as a manual tool; prefer
+# dry_run = true.
+
 on:
-  schedule:
-    # 06:00 UTC = 2:00 AM Eastern (EDT). Use '0 7 * * *' during EST if the hour matters.
-    # To pause: comment out these two lines. workflow_dispatch below still works.
-    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       topic:
@@ -25,7 +26,7 @@ on:
       dry_run:
         description: 'Build the post but do NOT publish (true/false)'
         required: false
-        default: 'false'
+        default: 'true'
 
 permissions:
   contents: write   # needed to commit the updated sitemap

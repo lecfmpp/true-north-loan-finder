@@ -13,6 +13,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import url from 'node:url'
+import { mergeDrafts, previewPosts } from './scripts/pending-drafts.mjs'
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url))
 const toAbsolute = (p) => path.resolve(__dirname, p)
@@ -131,7 +132,14 @@ async function fetchBlogData() {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
     })
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
-    const rows = (await res.json()).filter((r) => r && r.slug)
+    let rows = (await res.json()).filter((r) => r && r.slug)
+    // Pull request previews only: show the posts this PR would publish, so they
+    // can be reviewed as finished pages. Production builds never read drafts/.
+    const drafts = previewPosts()
+    if (drafts.length) {
+      console.log(`  Preview build: including ${drafts.length} post(s) awaiting approval.`)
+      rows = mergeDrafts(rows, drafts)
+    }
     return { ok: true, posts: rows, list: rows.map(toListItem) }
   } catch (err) {
     console.warn(`  ! Could not fetch blog posts (${err.message}) — skipping blog routes.`)

@@ -1,41 +1,41 @@
-# Daily blog task — runbook
+# Daily page task — runbook
 
-This is what the 2:00 AM scheduled task executes every day. It produces ONE new SEO/AEO
-post using the WiseFunnel model in `BLOG-FRAMEWORK.md` and auto-publishes it.
+**Nothing is published by this task.** It prepares ONE page a day as a pull request.
+Leandro sees the finished page on the preview link, in Mission Control → Páginas, and
+approves it or asks for changes there. Merging the pull request is what publishes.
+
+If you were told to publish directly (`create-blog-post.mjs --publish`, a push to `main`,
+or running `daily-blog-post.yml`), stop: that flow ended on 2026-12-31.
 
 ## Steps
 
-1. **Read the framework.** Open `blog-framework/BLOG-FRAMEWORK.md` and follow it.
-2. **Pick a fresh topic.** Read `blog-framework/published-log.md` for what's already covered,
-   and fetch `https://truenorthbusinessloan.ca/sitemap.xml` to see existing `/blog/` slugs.
-   Choose a NEW high-intent topic (Pillar or Cluster) that isn't a duplicate. Rotate across:
-   products (equipment financing, term loans, MCA, invoice factoring), industries
-   (transportation, manufacturing, self-storage, property management, cannabis, franchises),
-   geographies (Canada, US), and borrower questions (requirements, credit, speed, comparisons).
-3. **Research.** Use web search for any factual claim. Keep claims evergreen and non-advisory.
-   Never invent a specific rate, statistic, or lender name.
-4. **Write** per the readability + element rules. Answer-first H2s. 4–6 FAQ pairs. One CTA to
-   `/loan-estimator`. Build the inline-styled HTML `content`.
-5. **Cover:** pick the variant from `blog-framework/covers/rotation-log.md` (rules in
-   `blog-framework/covers/README.md`), write `drafts/<slug>.cover.json` and run
-   `node blog-framework/covers/render-cover.mjs drafts/<slug>.cover.json drafts/<slug>/ --pick <variant>`.
-   Look at the image, then add the line to `rotation-log.md`. If `.env.local` has the
-   service key, run `node blog-framework/upload-cover.mjs <slug> drafts/<slug>/` and use the
-   printed URL as `featured_image_url`/`og_image_url`. Otherwise leave `featured_image_url` null.
-6. **Assemble** the post JSON in `drafts/<slug>.json` (Layer 3 fields).
-7. **QA gate** — run every check in `BLOG-FRAMEWORK.md#QA gate`. Fix before publishing.
-8. **Publish:**
-   - If `.env.local` has `SUPABASE_SERVICE_ROLE_KEY`:
-     `node scripts/create-blog-post.mjs ./drafts/<slug>.json --publish`
-     (this also appends the URL to `public/sitemap.xml`). Then commit + push so Netlify
-     redeploys the updated sitemap: `git add -A && git commit -m "blog: <slug>" && git push`.
-   - If NO service key: copy the post + cover to `blog-framework/ready-to-publish/<slug>/`
-     and report that it's awaiting the key. Do not fail.
-9. **Log it.** Append a line to `blog-framework/published-log.md`:
-   `YYYY-MM-DD | <slug> | <focus keyword> | published|pending`.
-10. **Report** a 2–3 sentence summary: title, URL (or pending), and topic rationale.
+1. **Topic.** Use the next topic of the month's list Leandro approved in Mission Control.
+   No approved list, or two pages already waiting for him: stop and say so.
+2. **Check for overlap.** Read `published-log.md` and the live sitemap. If a page already
+   targets the same search, improve that page instead of adding a new one.
+3. **Research.** Use web search for every factual claim and keep the sources for the pull
+   request. Never invent a rate, statistic, lender name, competitor price or review.
+4. **Make the page**, on a branch `pagina/<slug>`:
+   - **Blog post:** write `drafts/<slug>.json` per `BLOG-FRAMEWORK.md`, with
+     `"publish_on_merge": true`. Render the cover (`covers/README.md`), save it as
+     `public/blog-images/<slug>.png` and set `featured_image_url` to `/blog-images/<slug>.png`.
+     Where the framework and `scripts/blog-rules.mjs` disagree, the script wins: no CTA block,
+     no inline styles, no `<h1>` in `content` (the page adds them).
+   - **Comparison, alternative, lead magnet, tool, guide or local page:** a React page with
+     its own `<SEOHead>`, added to `src/App.tsx` and to `STATIC_ROUTES` in `prerender.js`.
+     Comparisons state the date the competitor's facts were checked and link to the source.
+     A lead magnet uses the site's existing form; the file must exist before approval.
+5. **Check:** `node scripts/check-drafts.mjs` and `npm run build`.
+6. **Open the pull request** to `main` and wait for `https://deploy-preview-<N>--truenorthbusinessloan.netlify.app/<path>/`
+   to open with the new page. Look at it on a phone and a desktop width.
+7. **Send it for approval** with the Mission Control `pagina-card` operation
+   (mission-control repo, `paginas/README.md`).
+
+## Changes requested
+Work on the same branch and pull request, so the link stays the same. Then send the card
+again with the new commit and one line saying what changed.
 
 ## Guardrails
-- One post per run. Never duplicate an existing slug.
+- One page per run. Never merge your own pull request.
 - Financial content: evergreen, factual, non-advisory. Cite sources for any hard number.
-- If a step fails, stop and report — never publish a half-built or unverified post.
+- If a step fails, stop and report. Never send a half-built page for approval.

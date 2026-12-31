@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import OptimizedImage from "@/components/OptimizedImage";
 import DOMPurify from 'dompurify';
 import { getSsrBlogPost } from "@/lib/ssr-data";
+import { previewPosts } from "@/lib/preview-posts";
 
 const TEAM_AUTHOR = "True North Team";
 const AUTHOR_JOB_TITLE = "Business Loan Specialist";
@@ -85,6 +86,14 @@ const BlogPost = () => {
   useEffect(() => {
     const fetchPost = async () => {
       if (!slug) return;
+
+      // Pull request previews: a post awaiting approval is not in the database.
+      const draft = previewPosts.find((p) => p.slug === slug);
+      if (draft) {
+        setPost(draft);
+        setLoading(false);
+        return;
+      }
 
       try {
         const { data, error } = await supabase
@@ -202,6 +211,10 @@ const BlogPost = () => {
   // SEO data
   const currentUrl = `https://truenorthbusinessloan.ca/blog/${post.slug}`;
   const seoTitle = post.meta_title || `${post.title} | True North Business Loan`;
+  // Covers committed with the post are site-relative; share tags need the full URL.
+  const coverUrl = post.featured_image_url?.startsWith('/')
+    ? `https://truenorthbusinessloan.ca${post.featured_image_url}`
+    : post.featured_image_url;
   const seoDescription = post.meta_description || post.excerpt || post.title;
   const seoKeywords = post.meta_keywords || [...post.tags, 'business loans canada', 'small business financing'];
   
@@ -231,7 +244,7 @@ const BlogPost = () => {
     "@type": "Article",
     "headline": post.title,
     "description": seoDescription,
-    "image": post.featured_image_url || "https://truenorthbusinessloan.ca/lovable-uploads/e80bb666-2b36-4875-bd9f-78f3e944d749.png",
+    "image": coverUrl || "https://truenorthbusinessloan.ca/lovable-uploads/e80bb666-2b36-4875-bd9f-78f3e944d749.png",
     "author": authorSchema,
     "publisher": {
       "@type": "Organization",
@@ -277,7 +290,7 @@ const BlogPost = () => {
         keywords={seoKeywords}
         canonicalUrl={currentUrl}
         ogType="article"
-        ogImage={post.featured_image_url}
+        ogImage={coverUrl}
         article={{
           author: post.author,
           publishedTime: post.created_at,

@@ -36,6 +36,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Check posts awaiting approval
+        run: |
+          node --test scripts/pending-drafts.test.mjs
+          node scripts/check-drafts.mjs
+
       - name: Check published blog content
         env:
           # Pinned so the check cannot run against another Supabase project.

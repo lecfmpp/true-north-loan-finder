@@ -1,0 +1,55 @@
+name: Publish approved post
+
+# Merging a post's pull request IS the approval. This publishes every draft that
+# has "publish_on_merge": true, then commits the sitemap, the log and the flag
+# (now false). That commit makes Netlify rebuild and prerender the new page.
+# Drafts without the flag are never touched.
+
+on:
+  push:
+    branches: [main]
+    paths: ['drafts/*.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-approved
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check the posts
+        run: node scripts/check-drafts.mjs
+
+      - name: Install dependencies
+        run: npm install @supabase/supabase-js --no-audit --no-fund --no-save
+
+      - name: Publish
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://kgwcogltpsmapxnjzjhm.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/publish-approved.mjs
+
+      - name: Commit and trigger the rebuild
+        run: |
+          git add drafts public/sitemap.xml blog-framework/published-log.md
+          if git diff --cached --quiet; then echo "Nothing was awaiting publication."; exit 0; fi
+          git config user.name  "truenorth-bot"
+          git config user.email "bot@truenorthbusinessloan.ca"
+          git commit -m "blog: publish approved post"
+          git pull --rebase origin main
+          git push
