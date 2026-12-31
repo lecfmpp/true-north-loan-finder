@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { getSsrBlogList } from "@/lib/ssr-data";
+import { previewPosts } from "@/lib/preview-posts";
 import { supabase } from "@/integrations/supabase/client";
 import OptimizedImage from "@/components/OptimizedImage";
 
@@ -40,7 +41,9 @@ const Blog = () => {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setPosts(data || []);
+        // previewPosts is empty outside pull request previews.
+        const published = (data || []).filter((p) => !previewPosts.some((d) => d.slug === p.slug));
+        setPosts([...previewPosts, ...published]);
       } catch (error) {
         console.error('Error fetching blog posts:', error);
       } finally {

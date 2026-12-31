@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { previewPosts } from "./scripts/pending-drafts.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, isSsrBuild }) => ({
@@ -14,6 +15,11 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
     mode === 'development' &&
     componentTagger(),
   ].filter(Boolean),
+  // Posts awaiting approval, for pull request previews only. Always [] in
+  // production, so no unpublished text can reach the live bundle.
+  define: {
+    __PREVIEW_POSTS__: JSON.stringify(previewPosts()),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

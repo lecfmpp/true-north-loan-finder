@@ -93,7 +93,8 @@ function updateSitemap(slug) {
   const loc = `https://truenorthbusinessloan.ca/blog/${slug}`;
   if (xml.includes(loc)) { console.log('  Sitemap already contains this URL.'); return; }
   const today = new Date().toISOString().slice(0, 10);
-  const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+  // Canonical URLs carry a trailing slash (the slash-less one redirects).
+  const entry = `  <url>\n    <loc>${loc}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
   writeFileSync(path, xml.replace('</urlset>', entry + '</urlset>'));
   console.log('  Added to public/sitemap.xml — commit + push to deploy.');
 }

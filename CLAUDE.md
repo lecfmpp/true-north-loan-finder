@@ -112,9 +112,12 @@ via **one** of:
 2. **Supabase MCP connector** pointed at project `kgwcogltpsmapxnjzjhm` — Claude can
    `execute_sql` to insert directly. Use only if the connected Supabase account owns this project.
 
-Ask Leandro which he wants before writing to the live DB. Draft the post as a JSON file
-first (see `scripts/blog-post.template.json`) so it can be reviewed before publishing
-(`status: "draft"` until approved).
+**Default flow (since 2026-12-31): one pull request per page, merge = publish.** Write
+`drafts/<slug>.json` (see `scripts/blog-post.template.json`) with `"publish_on_merge": true`.
+The pull request's deploy preview shows the finished post; production ignores it. After
+Leandro approves and the pull request is merged, `publish-approved.yml` writes it to the
+database, updates the sitemap and turns the flag off. Do not write to the live DB directly.
+Full steps: `blog-framework/DAILY-TASK.md`.
 
 ### After publishing, always
 - Add the new URL to `public/sitemap.xml` with today's `lastmod`.
