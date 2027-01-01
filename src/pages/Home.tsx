@@ -54,7 +54,7 @@ const Home = () => {
       description: "Finance vehicles, machinery, and equipment with competitive rates",
       amount: "$5K - $800K",
       icon: <CreditCard className="h-6 w-6 text-secondary" />,
-      link: "/equipment-financing"
+      link: "/equipment-financing/"
     },
     {
       title: "Small Business Loans",

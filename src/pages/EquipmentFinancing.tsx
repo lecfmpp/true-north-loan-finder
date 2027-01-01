@@ -1,500 +1,477 @@
+import { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { 
-  CheckCircle, 
-  Truck, 
-  Settings, 
-  Calculator,
-  Clock,
-  Shield,
-  DollarSign,
-  TrendingUp,
-  FileText,
-  Users,
-  HelpCircle
-} from "lucide-react";
-import { 
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger 
-} from "@/components/ui/accordion";
+import { CheckCircle } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 
-const EquipmentFinancing = () => {
-  const benefits = [
-    {
-      icon: <DollarSign className="h-6 w-6 text-secondary" />,
-      title: "Preserve Working Capital",
-      description: "Keep your cash reserves for daily operations and unexpected expenses"
-    },
-    {
-      icon: <Shield className="h-6 w-6 text-secondary" />,
-      title: "Equipment as Collateral",
-      description: "Lower risk for lenders means better rates and terms for you"
-    },
-    {
-      icon: <TrendingUp className="h-6 w-6 text-secondary" />,
-      title: "Tax Advantages",
-      description: "Equipment purchases may qualify for Capital Cost Allowance (CCA) deductions"
-    },
-    {
-      icon: <Clock className="h-6 w-6 text-secondary" />,
-      title: "Flexible Terms",
-      description: "Repayment schedules that match your equipment's useful life and cash flow"
-    }
-  ];
+const URL = "https://truenorthbusinessloan.ca/equipment-financing/";
+const IMG = "/blog-images/business-equipment-financing-forklift-workshop";
+const OG_IMAGE = "https://truenorthbusinessloan.ca/blog-images/business-equipment-financing-canada.png";
 
-  const equipmentTypes = [
-    {
-      icon: <Truck className="h-8 w-8 text-primary" />,
-      title: "Vehicles & Transportation",
-      examples: ["Delivery trucks", "Company cars", "Commercial vehicles", "Fleet vehicles"],
-      link: { text: "Transportation financing", to: "/transportation" }
-    },
-    {
-      icon: <Settings className="h-8 w-8 text-primary" />,
-      title: "Machinery & Manufacturing",
-      examples: ["Production equipment", "CNC machines", "Industrial tools", "Processing equipment"],
-      link: { text: "Manufacturing financing", to: "/manufacturing" }
-    },
-    {
-      icon: <Calculator className="h-8 w-8 text-primary" />,
-      title: "Technology & Office",
-      examples: ["Computer systems", "Software licenses", "Office furniture", "POS systems"]
-    },
-    {
-      icon: <FileText className="h-8 w-8 text-primary" />,
-      title: "Professional Services",
-      examples: ["Medical equipment", "Laboratory tools", "Professional software", "Specialized tools"]
-    }
-  ];
-
-  const requirements = [
-    "Business operating for at least 6 months",
-    "Minimum monthly revenue of $10,000",
-    "Good credit score (typically 650+)",
-    "Clear business purpose for equipment",
-    "Equipment quote from vendor",
-    "Financial statements (last 2 years)"
-  ];
-
-  const applicationSteps = [
-    {
-      step: "1",
-      title: "Start Your Application",
-      description: "Tell us about your equipment needs and business in 60 seconds. No waiting rooms, no lengthy forms - just the essentials we need to find your perfect match."
-    },
-    {
-      step: "2", 
-      title: "Documentation Review",
-      description: "Our financing specialist will review your documentation and work with you to ensure everything is complete. We handle the heavy lifting while you focus on your business."
-    },
-    {
-      step: "3",
-      title: "Get Your Equipment",
-      description: "Once a lender approves you, purchase your equipment and start growing your business. After you accept an offer, funds can arrive quickly - the exact timing is set by the lender."
-    }
-  ];
-
-  const faqData = [
-    {
-      question: "What is equipment financing?",
-      answer: "Equipment financing is a type of business loan used specifically to purchase new or used machinery and equipment essential for your operations. The equipment itself typically serves as the collateral for the loan, making it easier to qualify for than some other types of financing."
-    },
-    {
-      question: "What's the difference between an equipment loan and a lease?",
-      answer: "An equipment loan is like a traditional loan where you borrow money to buy the equipment and own it outright once the loan is repaid. An equipment lease is more like a long-term rental; you make regular payments to use the equipment for a set period. At the end of the lease, you may have the option to buy it, return it, or renew the lease."
-    },
-    {
-      question: "What kind of equipment can I finance in Canada?",
-      answer: "You can finance almost any type of business-related equipment. This is especially common in capital-intensive industries and includes: Construction equipment (excavators, bulldozers), Commercial vehicles (transport trucks, delivery vans), Restaurant equipment (ovens, freezers, kitchen appliances), Manufacturing machinery, and IT hardware and office tech."
-    },
-    {
-      question: "How do I qualify for equipment financing in Canada?",
-      answer: "Qualification is often more flexible than for traditional bank loans because the equipment acts as security. Lenders will typically look at your business's time in operation, monthly revenue, and personal credit score. To see the options that may fit your business, you can use our Business Loan Estimator."
-    },
-    {
-      question: "Can I get financing for used equipment?",
-      answer: "Yes, most lenders in our network offer financing for both new and used equipment. Financing used equipment can be a great way to lower your monthly payments and conserve cash flow."
-    },
-    {
-      question: "What is a business equipment loan?",
-      answer: "A business equipment loan lets you buy machinery, vehicles or technology for your business. The equipment itself is the collateral, so you own it once the loan is repaid. Check your options with our Business Loan Estimator.",
-      link: { text: "Business Loan Estimator", to: "/loan-estimator" }
-    },
-    {
-      question: "Can I get an equipment loan with less-than-perfect credit?",
-      answer: "Most lenders in our network look for a credit score around 650 or higher. A lower score can still get a look, but approval is never guaranteed. Read our guide on business loans with bad credit.",
-      link: { text: "business loans with bad credit", to: "/blog/how-to-get-a-business-loan-with-bad-credit-in-canada" }
-    },
-    {
-      question: "Should I lease or buy business equipment in Canada?",
-      answer: "A loan gets you ownership at the end. A lease is a long-term rental, usually with an option to buy, return or renew at the end. Compare the two in detail in our guide.",
-      link: { text: "our guide", to: "/blog/equipment-lease-vs-loan-canada" }
-    },
-    {
-      question: "Is it better to finance new or used equipment?",
-      answer: "Most lenders in our network finance both. Used equipment can lower your monthly payment and keep cash free. Lenders may view new and used equipment differently, so see our comparison.",
-      link: { text: "our comparison", to: "/blog/used-vs-new-equipment-which-one-lenders-prefer-to-finance" }
-    }
-  ];
-
-  const renderAnswer = (faq: { answer: string; link?: { text: string; to: string } }) => {
-    if (!faq.link) return faq.answer;
-    const [before, after] = faq.answer.split(faq.link.text);
-    return (
-      <Fragment>
-        {before}
-        <Link to={faq.link.to} className="text-secondary underline hover:no-underline">{faq.link.text}</Link>
-        {after}
-      </Fragment>
-    );
-  };
-
-  return (
-    <div className="min-h-screen bg-background">
-      {/* FAQPage schema is rendered inline further down this page, so this
-          SEOHead intentionally carries the Service schema only. */}
-      <SEOHead
-        title="Business Equipment Loans & Financing in Canada | True North"
-        description="Finance business equipment in Canada from $5,000 to $800,000. Preserve working capital, with lenders that often decide in 24-48 hours, and use the equipment itself as collateral."
-        canonicalUrl="https://truenorthbusinessloan.ca/equipment-financing"
-        keywords={["equipment financing canada", "business equipment loan", "finance machinery canada", "equipment leasing canada"]}
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "Service",
-          "name": "Equipment Financing",
-          "serviceType": "Business equipment financing",
-          "url": "https://truenorthbusinessloan.ca/equipment-financing",
-          "description": "Financing for business equipment purchases in Canada, from $5,000 to $800,000, secured by the equipment itself.",
-          "areaServed": { "@type": "Country", "name": "Canada" },
-          "provider": { "@type": "Organization", "name": "True North Business Loan", "url": "https://truenorthbusinessloan.ca" }
-        }}
-      />
-      <Header />
-      
-      {/* Hero Section */}
-      <section className="py-20 lg:py-32 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <Badge variant="secondary" className="mb-6 px-4 py-2 text-sm font-medium">
-              Equipment Financing for Your Business
-            </Badge>
-            
-            <h1 className="text-4xl lg:text-6xl font-bold font-sans text-primary mb-6 leading-tight">
-              Finance Your Business Equipment with 
-              <span className="text-secondary"> Competitive Rates</span>
-            </h1>
-            
-            <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto font-serif">
-              Get $5K to $800K to purchase vehicles, machinery, technology, and other essential business equipment. Preserve your working capital while growing your business.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Button asChild variant="cta" size="xl" className="text-lg px-8">
-                <Link to="/loan-estimator">Get My Equipment Loan Estimate</Link>
-              </Button>
-              <Button asChild variant="outline" size="xl" className="text-lg px-8">
-                <Link to="/how-it-works">How It Works</Link>
-              </Button>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              <div>
-                <div className="text-2xl font-bold text-primary">$5K - $800K</div>
-                <div className="text-sm text-muted-foreground">Loan Amount</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-primary">24-84 Months</div>
-                <div className="text-sm text-muted-foreground">Terms Available</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-primary">Fast</div>
-                <div className="text-sm text-muted-foreground">Decision (lender-dependent)</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-primary">100%</div>
-                <div className="text-sm text-muted-foreground">Financing Available</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-4">
-              Why Choose Equipment Financing?
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-serif">
-              Equipment financing offers unique advantages for growing businesses
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-            {benefits.map((benefit, index) => (
-              <Card key={index} className="text-center border-0 shadow-[var(--shadow-card)] hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-                <CardContent className="p-6">
-                  <div className="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
-                    {benefit.icon}
-                  </div>
-                  <h3 className="text-lg font-semibold font-sans text-primary mb-3">
-                    {benefit.title}
-                  </h3>
-                  <p className="text-muted-foreground font-serif text-sm">
-                    {benefit.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Equipment Types Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-4">
-              Types of Equipment We Finance
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-serif">
-              From vehicles to technology, we finance all types of business equipment
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-            {equipmentTypes.map((type, index) => (
-              <Card key={index} className="border-0 shadow-[var(--shadow-card)] hover:shadow-lg transition-all duration-300">
-                <CardHeader className="text-center">
-                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    {type.icon}
-                  </div>
-                  <CardTitle className="text-lg font-semibold font-sans text-primary">
-                    {type.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
-                    {type.examples.map((example, idx) => (
-                      <li key={idx} className="flex items-center text-sm text-muted-foreground">
-                        <CheckCircle className="h-3 w-3 text-secondary mr-2 flex-shrink-0" />
-                        {example}
-                      </li>
-                    ))}
-                  </ul>
-                  {type.link && (
-                    <Link to={type.link.to} className="mt-4 inline-block text-sm font-medium text-secondary underline hover:no-underline">
-                      {type.link.text}
-                    </Link>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Requirements Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-4">
-                Qualification Requirements
-              </h2>
-              <p className="text-xl text-muted-foreground font-serif">
-                Most equipment financing approvals require the following criteria
-              </p>
-            </div>
-            
-            <div className="grid md:grid-cols-2 gap-8">
-              <Card className="border-0 shadow-[var(--shadow-card)]">
-                <CardHeader>
-                  <CardTitle className="text-xl font-semibold font-sans text-primary flex items-center">
-                    <FileText className="h-5 w-5 mr-2 text-secondary" />
-                    Basic Requirements
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3">
-                    {requirements.map((requirement, index) => (
-                      <li key={index} className="flex items-start">
-                        <CheckCircle className="h-5 w-5 text-secondary mr-3 mt-0.5 flex-shrink-0" />
-                        <span className="text-muted-foreground font-serif">{requirement}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card className="border-0 shadow-[var(--shadow-card)]">
-                <CardHeader>
-                  <CardTitle className="text-xl font-semibold font-sans text-primary flex items-center">
-                    <Calculator className="h-5 w-5 mr-2 text-secondary" />
-                    Typical Terms
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <div className="font-semibold text-primary mb-1">Loan Amount:</div>
-                    <div className="text-muted-foreground font-serif">$5,000 - $800,000</div>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-primary mb-1">Interest Rates:</div>
-                    <div className="text-muted-foreground font-serif">Prime + 1% to 12% (varies by credit)</div>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-primary mb-1">Repayment Terms:</div>
-                    <div className="text-muted-foreground font-serif">24 to 84 months</div>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-primary mb-1">Down Payment:</div>
-                    <div className="text-muted-foreground font-serif">0% to 20% (equipment dependent)</div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Cost Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-6 text-center">
-              How much does equipment financing cost in Canada?
-            </h2>
-            <p className="text-lg text-muted-foreground font-serif mb-4">
-              Equipment financing is a business loan secured by the equipment you buy. Current terms on this page: interest from Prime + 1% to 12%, depending on credit; repayment over 24 to 84 months; down payment from 0% to 20%, depending on the equipment. Your exact rate depends on your credit, your business history and the lender that approves the file.
-            </p>
-            <p className="text-lg font-serif">
-              <Link to="/blog/equipment-financing-in-canada-how-to-qualify-and-what-it-costs" className="text-secondary underline hover:no-underline">
-                See how the costs compare in our guide
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Application Process Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-4">
-              Simple Application Process
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-serif">
-              Get approved for equipment financing in 3 simple steps
-            </p>
-          </div>
-          
-          <div className="max-w-4xl mx-auto">
-            <div className="space-y-8">
-              {applicationSteps.map((step, index) => (
-                <div key={index} className="flex items-start">
-                  <div className="w-12 h-12 bg-accent text-accent-foreground rounded-full flex items-center justify-center font-bold text-lg mr-6 flex-shrink-0">
-                    {step.step}
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold font-sans text-primary mb-2">
-                      {step.title}
-                    </h3>
-                    <p className="text-muted-foreground font-serif">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl lg:text-4xl font-bold font-sans text-primary mb-4">
-                Equipment Financing FAQ
-              </h2>
-              <p className="text-xl text-muted-foreground font-serif">
-                Get answers to the most common questions about equipment financing
-              </p>
-            </div>
-            
-            <script type="application/ld+json">
-              {JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                "mainEntity": faqData.map(faq => ({
-                  "@type": "Question",
-                  "name": faq.question,
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": faq.answer
-                  }
-                }))
-              })}
-            </script>
-            
-            <Accordion type="single" collapsible className="w-full">
-              {faqData.map((faq, index) => (
-                <AccordionItem key={index} value={`item-${index}`} className="border-b">
-                  <AccordionTrigger className="text-left hover:no-underline py-6">
-                    <div className="flex items-center">
-                      <HelpCircle className="h-5 w-5 text-secondary mr-3 flex-shrink-0" />
-                      <span className="font-semibold text-primary">{faq.question}</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-6 text-muted-foreground font-serif leading-relaxed">
-                    {renderAnswer(faq)}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-secondary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl lg:text-4xl font-bold font-sans mb-4">
-            Ready to Finance Your Equipment?
-          </h2>
-          <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto font-serif">
-            Use our Business Loan Estimator to see your equipment financing options and get matched with the right lenders
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button asChild size="xl" variant="secondary" className="text-lg px-8">
-              <Link to="/loan-estimator">
-                <Users className="h-5 w-5 mr-2" />
-                Check My Equipment Loan Options
-              </Link>
-            </Button>
-            <Button asChild size="xl" variant="outline" className="text-lg px-8 border-primary-foreground text-black hover:bg-primary-foreground hover:text-black focus:text-black active:text-black">
-              <Link to="/blog">
-                Learn More About Equipment Financing
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
-  );
+// Every outside figure on this page comes from one of these, opened on 2027-01-01.
+const SOURCES = {
+  bdc: "https://www.bdc.ca/en/financing/equipment-loan",
+  csbfp:
+    "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en/canada-small-business-financing-program/find-loan-your-small-business/helping-small-businesses-get-loans",
+  prime: "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/",
+  cra: "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
 };
+
+const linkClass = "font-medium text-primary underline decoration-secondary decoration-2 underline-offset-4 hover:decoration-primary";
+const bodyClass = "font-serif text-[17px] leading-[1.7] text-foreground/85";
+const h2Class = "scroll-mt-24 text-2xl md:text-3xl font-bold font-sans text-primary leading-tight mt-14 mb-4";
+
+const In = ({ to, children }: { to: string; children: ReactNode }) => (
+  <Link to={to} className={linkClass}>{children}</Link>
+);
+const Out = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} className={linkClass} target="_blank" rel="noopener">{children}</a>
+);
+
+const toc = [
+  ["how-it-works", "How it works"],
+  ["rates", "Rates"],
+  ["payments", "Monthly payments"],
+  ["options", "Loan, lease or CSBFP"],
+  ["qualify", "How to qualify"],
+  ["new-business", "New businesses"],
+  ["equipment", "What you can finance"],
+  ["apply", "How to apply"],
+  ["faq", "Questions"],
+];
+
+// Standard loan formula, 9% a year, monthly payments, no down payment or fees.
+const payments = [
+  ["$25,000", "$795", "$519", "$402"],
+  ["$50,000", "$1,590", "$1,038", "$804"],
+  ["$100,000", "$3,180", "$2,076", "$1,609"],
+  ["$250,000", "$7,950", "$5,190", "$4,022"],
+];
+
+const options = [
+  {
+    title: "Equipment loan",
+    rows: [
+      ["Who owns it", "You, from day one"],
+      ["Best for", "Machines and vehicles you will keep for years"],
+      ["Watch for", "Down payment, fees and early-payout terms"],
+    ],
+  },
+  {
+    title: "Equipment lease",
+    rows: [
+      ["Who owns it", "The leasing company, until any buyout"],
+      ["Best for", "Equipment you plan to replace often"],
+      ["Watch for", "The buyout price and the rate inside the payment"],
+    ],
+  },
+  {
+    title: "CSBFP loan",
+    rows: [
+      ["Who owns it", "You; the lender takes security on the equipment"],
+      ["Best for", "Start-ups and businesses with revenue of $10 million or less"],
+      ["Watch for", "A 2% registration fee, and farms are not eligible"],
+    ],
+  },
+];
+
+const checklist = [
+  "A business bank account",
+  "6 months or more in business",
+  "$10,000 or more in monthly revenue",
+  "A quote or invoice for the equipment",
+  "Recent bank statements and financial statements",
+  "For used equipment: age, hours or mileage, serial number and service records",
+];
+
+const equipment: { title: string; text: string; link?: { to: string; text: string } }[] = [
+  {
+    title: "Trucks and trailers",
+    text: "Highway tractors, box trucks, delivery vans and trailers.",
+    link: { to: "/transportation/", text: "Transportation financing" },
+  },
+  {
+    title: "Production machinery",
+    text: "CNC machines, packaging lines, forklifts and shop tools.",
+    link: { to: "/manufacturing/", text: "Manufacturing financing" },
+  },
+  {
+    title: "Construction equipment",
+    text: "Excavators, skid steers, loaders and attachments.",
+    link: {
+      to: "/blog/construction-business-loans-in-canada-funding-crews-gear-and-gaps/",
+      text: "Construction business loans",
+    },
+  },
+  {
+    title: "Restaurant and retail",
+    text: "Ovens, refrigeration, display cases and point-of-sale systems.",
+    link: {
+      to: "/blog/restaurant-business-loans-in-canada-what-lenders-look-for/",
+      text: "Restaurant business loans",
+    },
+  },
+  {
+    title: "Medical and dental",
+    text: "Exam, imaging, treatment and lab equipment.",
+    link: {
+      to: "/blog/medical-practice-financing-in-canada-equipment-and-expansion/",
+      text: "Medical practice financing",
+    },
+  },
+  { title: "Computers and office", text: "Computers, servers, software and furniture." },
+];
+
+const steps = [
+  ["Get a written quote", "Ask the seller for the price, model, year and serial number. Add delivery, installation and training."],
+  ["Apply once", "The loan estimator takes about 60 seconds and matches your business with lenders in our network."],
+  ["Compare the full cost", "Put the rate, fees, term and total paid side by side. A low payment can hide a long term."],
+  ["Sign and buy", "Lenders often decide in 24 to 48 hours. The lender sets the final terms and the funding date."],
+];
+
+const faqs: { q: string; a: string; link?: { to: string; text: string } }[] = [
+  {
+    q: "What is a good interest rate for an equipment loan in Canada?",
+    a: "There is no single answer, because lenders price each file. One public yardstick is the Canada Small Business Financing Program: its floating-rate term loans cannot cost more than the lender's prime rate plus 3%. Compare each offer with that level. If it is well above, ask the lender why, and check the fees and total cost.",
+  },
+  {
+    q: "Is it hard to get equipment financing?",
+    a: "It is often easier than an unsecured loan, because the equipment secures the debt. Lenders still check your revenue, time in business and credit, and approval is never guaranteed.",
+  },
+  {
+    q: "Can I finance used equipment in Canada?",
+    a: "Yes. BDC and the Canada Small Business Financing Program both cover new and used equipment. Lenders usually want to know the age, condition and resale value.",
+    link: { to: "/blog/used-vs-new-equipment-which-one-lenders-prefer-to-finance/", text: "Compare used and new equipment" },
+  },
+  {
+    q: "Do I need a down payment?",
+    a: "Sometimes. It depends on the lender, the equipment and your risk profile. BDC, for example, says it may finance up to 125% of the purchase price to cover costs such as shipping, installation and training, but may also ask for a down payment in some cases.",
+  },
+  {
+    q: "Can I get an equipment loan with bad credit?",
+    a: "It is possible, since the equipment adds security, but expect fewer offers and a higher cost. Strong revenue, a larger down payment and equipment that holds its value all help.",
+    link: { to: "/blog/how-to-get-a-business-loan-with-bad-credit-in-canada/", text: "Read about business loans with bad credit" },
+  },
+  {
+    q: "Can I get an equipment loan for 10 years?",
+    a: "Yes, with some lenders. BDC lists up to 12 years to repay its equipment loan. A term longer than the equipment's useful life is risky: you could still be paying for a machine you no longer use.",
+  },
+  {
+    q: "Is financed equipment tax deductible?",
+    a: "If you buy, you generally claim capital cost allowance (CCA) each year, plus the loan interest. The Canada Revenue Agency lists common rates of 20% for Class 8 equipment, 30% for trucks and tractors in Class 10, and 55% for computers in Class 50. Ask your accountant which class and first-year rules apply to you.",
+  },
+];
+
+const TABLE_CELL = "px-3 py-3 sm:px-4 text-left";
+
+const EquipmentFinancing = () => (
+  <div className="min-h-screen bg-background">
+    <SEOHead
+      title="Equipment Financing Canada: Rates, Payments, How to Qualify"
+      description="Business equipment financing in Canada from $5K to $800K. See how rates work, sample monthly payments, loan vs lease, and what lenders ask for."
+      canonicalUrl={URL}
+      ogImage={OG_IMAGE}
+      keywords={["equipment financing canada", "business equipment financing", "equipment loan canada", "equipment financing rates canada", "machinery financing canada"]}
+      structuredData={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": `${URL}#webpage`,
+            url: URL,
+            name: "Business Equipment Financing in Canada",
+            inLanguage: "en-CA",
+            dateModified: "2027-01-01",
+            primaryImageOfPage: {
+              "@type": "ImageObject",
+              url: `https://truenorthbusinessloan.ca${IMG}-1600.webp`,
+              caption: "Forklift moving timber in a carpentry workshop",
+              creditText: "Pickawood / Unsplash",
+            },
+          },
+          {
+            "@type": "Service",
+            name: "Equipment Financing",
+            serviceType: "Business equipment financing",
+            url: URL,
+            description: "Matching Canadian businesses with lenders for equipment financing from $5,000 to $800,000.",
+            areaServed: { "@type": "Country", name: "Canada" },
+            provider: { "@type": "Organization", name: "True North Business Loan", url: "https://truenorthbusinessloan.ca/" },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://truenorthbusinessloan.ca/" },
+              { "@type": "ListItem", position: 2, name: "Equipment Financing", item: URL },
+            ],
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          },
+        ],
+      }}
+    />
+    <Header />
+
+    <main>
+      <section className="bg-gradient-to-br from-primary/5 via-background to-secondary/5 py-10 lg:py-16">
+        <div className="mx-auto max-w-6xl px-5">
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-foreground/70">
+            <Link to="/" className="underline underline-offset-4">Home</Link>
+            <span aria-hidden="true" className="mx-2">/</span>
+            <span aria-current="page">Equipment Financing</span>
+          </nav>
+          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+            <div>
+              <h1 className="mb-5 font-sans text-4xl font-bold leading-[1.15] text-primary lg:text-5xl">
+                Business Equipment Financing in Canada
+              </h1>
+              <p className="mb-6 font-serif text-lg leading-[1.7] text-foreground/85">
+                Equipment financing lets you buy machinery, vehicles or technology and pay for it over time, with the
+                equipment as security. Lenders in our network offer $5K to $800K and often decide in 24 to 48 hours.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Button asChild variant="cta" size="xl">
+                  <Link to="/loan-estimator/">See my equipment loan options</Link>
+                </Button>
+                <Button asChild variant="outline" size="xl">
+                  <a href="#payments">See sample payments</a>
+                </Button>
+              </div>
+              <p className="mt-4 text-sm text-foreground/70">Takes about 60 seconds. Approval depends on the lender.</p>
+            </div>
+            <figure>
+              <img
+                src={`${IMG}-1024.webp`}
+                srcSet={`${IMG}-640.webp 640w, ${IMG}-1024.webp 1024w, ${IMG}-1600.webp 1600w`}
+                sizes="(min-width: 1024px) 540px, 100vw"
+                width={1024}
+                height={576}
+                alt="Orange forklift moving timber in a carpentry workshop"
+                className="h-auto w-full rounded-xl shadow-[var(--shadow-card)]"
+              />
+              <figcaption className="mt-2 text-xs text-foreground/70">Photo: Pickawood / Unsplash</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[44rem] px-5 pb-16">
+        <nav aria-label="On this page" className="mt-10 rounded-xl border border-border bg-muted/40 p-5">
+          <p className="mb-3 font-sans font-semibold text-primary">On this page</p>
+          <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {toc.map(([id, label]) => (
+              <li key={id}><a href={`#${id}`} className={linkClass}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+
+        <h2 id="how-it-works" className={h2Class}>How does equipment financing work in Canada?</h2>
+        <p className={bodyClass}>
+          A lender pays for the equipment and you repay it in regular payments over a set term. The equipment secures
+          the loan, so the lender can take it back if you stop paying.
+        </p>
+        <p className={`${bodyClass} mt-4`}>
+          That security is why equipment loans are often easier to get than unsecured loans. It also keeps your cash
+          free for payroll, inventory and slow months.
+        </p>
+
+        <h2 id="rates" className={h2Class}>What are equipment financing rates in Canada?</h2>
+        <p className={bodyClass}>
+          Lenders set the rate file by file, based on your credit, revenue, time in business and the equipment itself.
+          No honest page can promise you one number. These public figures help you judge an offer:
+        </p>
+        <dl className="my-6 grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col-reverse justify-end rounded-xl border border-border border-l-4 border-l-secondary p-5">
+            <dt className="mt-1 text-[15px] leading-relaxed text-foreground/85">
+              Prime rate published by the <Out href={SOURCES.prime}>Bank of Canada</Out> for December 30, 2026. Each
+              lender sets its own prime.
+            </dt>
+            <dd className="font-sans text-3xl font-bold text-primary">4.95%</dd>
+          </div>
+          <div className="flex flex-col-reverse justify-end rounded-xl border border-border border-l-4 border-l-[#efab4d] p-5">
+            <dt className="mt-1 text-[15px] leading-relaxed text-foreground/85">
+              The most a lender can charge on a floating-rate term loan under the{" "}
+              <Out href={SOURCES.csbfp}>Canada Small Business Financing Program</Out>. At a 4.95% prime, that is 7.95%.
+            </dt>
+            <dd className="font-sans text-3xl font-bold text-primary">Prime + 3%</dd>
+          </div>
+        </dl>
+        <p className={bodyClass}>
+          Loans outside that program have no such cap and can cost more. Ask each lender for the annual rate, every fee
+          and the total you will repay. Our guide to{" "}
+          <In to="/blog/the-fees-behind-a-business-loan-what-the-rate-does-not-tell-you/">business loan fees</In> lists
+          the charges to look for.
+        </p>
+
+        <h2 id="payments" className={h2Class}>How much are the monthly payments?</h2>
+        <p className={bodyClass}>
+          Financing $100,000 over five years costs about $2,076 a month at a 9% rate. A longer term lowers the payment
+          but adds interest: about $24,550 over five years, against $35,150 over seven.
+        </p>
+        <div className="my-6 overflow-x-auto rounded-xl border border-border">
+          <table className="w-full text-[15px]">
+            <caption className="sr-only">Example monthly payments at a 9% annual rate</caption>
+            <thead className="bg-primary text-primary-foreground">
+              <tr>
+                {["Amount", "3 years", "5 years", "7 years"].map((h) => (
+                  <th key={h} scope="col" className={`${TABLE_CELL} font-semibold`}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {payments.map(([amount, ...cells]) => (
+                <tr key={amount} className="border-t border-border even:bg-muted/40">
+                  <th scope="row" className={`${TABLE_CELL} font-semibold text-primary`}>{amount}</th>
+                  {cells.map((c, i) => <td key={i} className={TABLE_CELL}>{c}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm leading-relaxed text-foreground/70">
+          Example only, not a quote. Assumes a fixed 9% annual rate, equal monthly payments, no down payment, no fees
+          and no sales tax. Rounded to the nearest dollar.
+        </p>
+
+        <h2 id="options" className={h2Class}>Should you choose a loan, a lease or the CSBFP?</h2>
+        <p className={bodyClass}>
+          Choose a loan for equipment you will keep, and a lease for equipment you will replace often. Ask your
+          bank about the Canada Small Business Financing Program (CSBFP) too, especially if you are a start-up.
+        </p>
+        <div className="my-6 grid gap-4 md:grid-cols-3 lg:-mx-24">
+          {options.map((o) => (
+            <div key={o.title} className="rounded-xl border border-border border-t-4 border-t-secondary p-5">
+              <h3 className="mb-3 font-sans text-lg font-semibold text-primary">{o.title}</h3>
+              <dl className="space-y-3 text-[15px] leading-relaxed">
+                {o.rows.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="font-semibold text-primary">{k}</dt>
+                    <dd className="text-foreground/85">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+        <p className={bodyClass}>
+          Under the <Out href={SOURCES.csbfp}>CSBFP rules</Out>, up to $500,000 of a term loan can go toward equipment
+          and leasehold improvements. You apply through a bank, caisse populaire or credit union, not through us. See
+          our full <In to="/blog/canada-small-business-financing-program-csbfp-guide/">CSBFP guide</In>, or the
+          five-year <In to="/blog/equipment-lease-vs-loan-canada/">lease vs loan cost comparison</In>.
+        </p>
+
+        <h2 id="qualify" className={h2Class}>What do you need to qualify for an equipment loan?</h2>
+        <p className={bodyClass}>
+          Lenders in our network usually look for a business bank account, at least 6 months in business and $10,000 or
+          more in monthly revenue. Have these ready:
+        </p>
+        <ul className="my-6 grid gap-3">
+          {checklist.map((c) => (
+            <li key={c} className="flex items-start gap-3 text-[17px] leading-relaxed text-foreground/85">
+              <CheckCircle aria-hidden="true" className="mt-1 h-5 w-5 flex-shrink-0 text-secondary" />
+              {c}
+            </li>
+          ))}
+        </ul>
+        <p className={bodyClass}>
+          Other lenders set a different bar. <Out href={SOURCES.bdc}>BDC</Out>, Canada's development bank, asks for 12
+          months or more of revenue and a good credit history. Our{" "}
+          <In to="/blog/the-document-checklist-that-speeds-up-a-business-loan-decision/">document checklist</In> covers
+          the paperwork in detail.
+        </p>
+
+        <h2 id="new-business" className={h2Class}>Can a new business get equipment financing?</h2>
+        <p className={bodyClass}>
+          Yes, but the choices are narrower. The CSBFP accepts start-ups, and the bank or credit union makes the
+          decision. Expect to show a business plan, and possibly to put money down or sign a personal guarantee.
+        </p>
+        <p className={`${bodyClass} mt-4`}>
+          If you have less than 6 months of history, start with our guide to{" "}
+          <In to="/blog/startup-business-loans-in-canada-options-before-you-have-history/">startup business loans</In>.
+        </p>
+
+        <h2 id="equipment" className={h2Class}>What equipment can you finance?</h2>
+        <p className={bodyClass}>
+          Most equipment a business uses to earn revenue can be financed, new or used. Items with a clear resale value
+          are the easiest to approve.
+        </p>
+        <div className="my-6 grid gap-4 sm:grid-cols-2">
+          {equipment.map((e) => (
+            <div key={e.title} className="rounded-xl border border-border p-5">
+              <h3 className="mb-1 font-sans text-lg font-semibold text-primary">{e.title}</h3>
+              <p className="text-[15px] leading-relaxed text-foreground/85">{e.text}</p>
+              {e.link && <p className="mt-2 text-[15px]"><In to={e.link.to}>{e.link.text}</In></p>}
+            </div>
+          ))}
+        </div>
+
+        <h2 id="apply" className={h2Class}>How do you apply for equipment financing?</h2>
+        <p className={bodyClass}>Start with the quote, then compare offers on total cost, not on the payment alone.</p>
+        <ol className="my-6 space-y-5">
+          {steps.map(([title, text], i) => (
+            <li key={title} className="flex items-start gap-4">
+              <span aria-hidden="true" className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary font-sans font-bold text-primary-foreground">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="font-sans text-lg font-semibold text-primary">{title}</h3>
+                <p className="text-[17px] leading-relaxed text-foreground/85">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <h2 id="faq" className={h2Class}>Equipment financing questions</h2>
+        <div className="divide-y divide-border border-y border-border">
+          {faqs.map((f) => (
+            <details key={f.q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                <h3 className="font-sans text-[17px] font-semibold leading-snug text-primary">{f.q}</h3>
+                <span aria-hidden="true" className="text-2xl leading-none text-primary group-open:rotate-45">+</span>
+              </summary>
+              <p className={`${bodyClass} mt-3`}>{f.a}</p>
+              {f.link && <p className="mt-2 text-[17px]"><In to={f.link.to}>{f.link.text}</In></p>}
+            </details>
+          ))}
+        </div>
+
+        <aside className="mt-10 text-sm leading-relaxed text-foreground/70">
+          <p>
+            Sources, checked January 1, 2027: <Out href={SOURCES.bdc}>BDC equipment loan</Out>,{" "}
+            <Out href={SOURCES.csbfp}>Canada Small Business Financing Program</Out>,{" "}
+            <Out href={SOURCES.prime}>Bank of Canada prime rate</Out> and{" "}
+            <Out href={SOURCES.cra}>Canada Revenue Agency CCA rates</Out>.
+          </p>
+          <p className="mt-3">
+            True North matches businesses with lenders and is not a lender. This page is general information, not
+            financial or tax advice.
+          </p>
+        </aside>
+      </div>
+
+      <section className="bg-primary py-16 text-primary-foreground">
+        <div className="mx-auto max-w-2xl px-5 text-center">
+          <h2 className="mb-4 font-sans text-3xl font-bold leading-tight">See your equipment loan options</h2>
+          <p className="mb-8 font-serif text-lg leading-[1.7]">
+            One application, matched with lenders in our network. Takes about 60 seconds.
+          </p>
+          <Button asChild size="xl" variant="cta">
+            <Link to="/loan-estimator/">Apply in 60 seconds</Link>
+          </Button>
+        </div>
+      </section>
+    </main>
+
+    <Footer />
+  </div>
+);
 
 export default EquipmentFinancing;

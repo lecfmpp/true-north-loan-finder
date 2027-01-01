@@ -46,7 +46,7 @@ const Header = ({ variant }: { variant?: "funnel" }) => {
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56">
                 <DropdownMenuItem asChild>
-                  <Link to="/equipment-financing" className="w-full text-xs">
+                  <Link to="/equipment-financing/" className="w-full text-xs">
                     Equipment Financing
                   </Link>
                 </DropdownMenuItem>
@@ -171,7 +171,7 @@ const Header = ({ variant }: { variant?: "funnel" }) => {
               <div className="space-y-2">
                 <div className="text-xs font-medium text-primary-foreground/70">Types of Loans</div>
                 <div className="pl-4 space-y-2">
-                  <Link to="/equipment-financing" className="block text-xs text-primary-foreground/70 hover:text-primary-foreground transition-colors" onClick={() => setIsMenuOpen(false)}>
+                  <Link to="/equipment-financing/" className="block text-xs text-primary-foreground/70 hover:text-primary-foreground transition-colors" onClick={() => setIsMenuOpen(false)}>
                     Equipment Financing
                   </Link>
                   <Link to="/small-business-loans" className="block text-xs text-primary-foreground/70 hover:text-primary-foreground transition-colors" onClick={() => setIsMenuOpen(false)}>
