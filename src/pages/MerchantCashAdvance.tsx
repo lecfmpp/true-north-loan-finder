@@ -145,11 +145,11 @@ const MerchantCashAdvance = () => {
           "merchant funding solutions",
           "fast business cash"
         ]}
-        canonicalUrl="https://truenorthbusinessloan.ca/merchant-cash-advance"
+        canonicalUrl="https://truenorthbusinessloan.ca/merchant-cash-advance/"
         structuredData={{
           "@context": "https://schema.org",
           "@type": "FinancialProduct",
-          "name": "Merchant Cash Advance - True North Business Loan",
+          "name": "Merchant Cash Advance",
           "description": "Get working capital based on your credit card sales. Flexible daily repayments, no fixed monthly payments.",
           "provider": {
             "@type": "Organization", 
@@ -478,6 +478,9 @@ const MerchantCashAdvance = () => {
               </Link>
             </Button>
           </div>
+          <p className="mt-8 text-sm opacity-80">
+            Looking for all of our funding options? Start at the <Link to="/" className="underline">True North Business Loan home page</Link>.
+          </p>
         </div>
       </section>
 
