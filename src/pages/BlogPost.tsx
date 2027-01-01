@@ -330,7 +330,7 @@ const BlogPost = () => {
                   return url;
                 })()}
                 alt={`Featured image for ${post.title} - Canadian business financing guide`}
-                className="w-full h-64 md:h-96 rounded-lg mb-8"
+                className="w-full aspect-[1200/630] md:aspect-auto md:h-96 rounded-lg mb-8"
                 priority
               />
             )}
@@ -345,8 +345,8 @@ const BlogPost = () => {
             </div>
 
             {/* Author and Meta Info */}
-            <div className="flex items-center justify-between border-b border-border pb-6 mb-8">
-              <div className="flex items-center space-x-6 text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6 mb-8">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
                 <div className="flex items-center">
                   <User className="h-4 w-4 mr-2" />
                   <span className="font-medium">{post.author}</span>
