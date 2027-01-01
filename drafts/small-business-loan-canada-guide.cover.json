@@ -1,0 +1,34 @@
+{
+  "category": "Business Loans",
+  "headline": "Small business loans in Canada",
+  "dado": {
+    "kicker": "Small business loans · 2025",
+    "value": "5.8%",
+    "label": "average interest rate Canadian small businesses paid on debt",
+    "footer": "Small business loans in Canada: <b>the complete guide</b>",
+    "card": {
+      "title": "Average rate on small business debt",
+      "rows": [
+        {
+          "label": "2023",
+          "value": "9.0%",
+          "amount": 9.0,
+          "color": "gray"
+        },
+        {
+          "label": "2024",
+          "value": "7.3%",
+          "amount": 7.3,
+          "color": "gold"
+        },
+        {
+          "label": "2025",
+          "value": "5.8%",
+          "amount": 5.8,
+          "color": "green"
+        }
+      ],
+      "note": "Source: ISED, Credit Condition Trends 2015-2025. Excludes credit cards."
+    }
+  }
+}
