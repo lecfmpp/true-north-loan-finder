@@ -74,7 +74,7 @@ const Footer = () => {
           <div className="space-y-4">
             <h3 className="font-semibold text-lg">Loan Types</h3>
             <div className="space-y-2">
-              <Link to="/equipment-financing" className="block text-primary-foreground/80 hover:text-primary-foreground text-sm transition-colors">
+              <Link to="/equipment-financing/" className="block text-primary-foreground/80 hover:text-primary-foreground text-sm transition-colors">
                 Equipment Financing
               </Link>
               <Link to="/small-business-loans" className="block text-primary-foreground/80 hover:text-primary-foreground text-sm transition-colors">
